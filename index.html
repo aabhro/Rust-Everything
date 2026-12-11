@@ -47,6 +47,7 @@
           </div>
         </div>
         <div class="topbar-actions">
+          <ui-button id="guide-trigger" class="m-motion m-press guide-trigger" variant="subtle" icon="circle-help" label="Open the getting started guide">Guide</ui-button>
           <ui-button id="search-trigger" class="m-motion m-press search-trigger" variant="secondary" icon="search">
             Search <span class="search-shortcut">⌘ / Ctrl ⇧ K</span>
           </ui-button>
@@ -56,8 +57,13 @@
         </div>
       </header>
 
+      <section class="hero" aria-label="Rust Everything welcome">
+        <img class="hero-mascot" src="assets/crab-mascot.svg" alt="The friendly orange crab mascot for Rust Everything" width="720" height="476">
+        <ui-button id="explore-list" class="m-motion m-press hero-cta" variant="primary" size="lg" icon="arrow-right">Explore the list</ui-button>
+      </section>
+
       <div class="page-content">
-        <section class="page-heading" aria-labelledby="page-title">
+        <section id="catalogue-start" class="page-heading" aria-labelledby="page-title" tabindex="-1">
           <div class="heading-copy">
             <h1 id="page-title">Rust Everything</h1>
             <p>A readable index of Rust-built apps, desktop customizations, developer tools, libraries and useful resources.</p>
@@ -128,6 +134,7 @@
     </main>
   </div>
 
+  <ui-tour id="first-visit-guide"></ui-tour>
   <ui-command-palette id="project-search" hotkey="mod+shift+k" placeholder="Search projects, sections and descriptions…"></ui-command-palette>
 
   <ui-drawer id="appearance-drawer" heading="Appearance" placement="right" size="sm">
