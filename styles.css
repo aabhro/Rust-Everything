@@ -355,7 +355,7 @@ body.catalogue-open .app-shell { display: flex; }
   width: 100%;
   margin: 0;
   transform: translate(-50%, -50%);
-  color: color-mix(in srgb, var(--app-text) 13%, transparent);
+  color: color-mix(in srgb, var(--app-muted) 34%, transparent);
   font-size: clamp(4rem, 11.5vw, 9.5rem);
   font-weight: 700;
   letter-spacing: -.09em;
