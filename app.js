@@ -48,6 +48,9 @@
     resultCount: document.getElementById("result-count"),
     warning: document.getElementById("source-warning"),
     appearanceTrigger: document.getElementById("appearance-trigger"),
+    heroAssistanceTrigger: document.getElementById("hero-assistance-trigger"),
+    heroAssistance: document.getElementById("hero-assistance"),
+    heroAssistanceClose: document.getElementById("hero-assistance-close"),
     drawer: document.getElementById("appearance-drawer"),
     appearanceClose: document.getElementById("appearance-close"),
     themeSelect: document.getElementById("theme-select"),
@@ -877,6 +880,27 @@
   }
 
   function bindEvents() {
+    function setHeroAssistanceOpen(open) {
+      elements.heroAssistance.hidden = !open;
+      elements.heroAssistanceTrigger.setAttribute("aria-expanded", String(open));
+      if (open) {
+        elements.heroAssistanceClose.focus();
+      } else {
+        elements.heroAssistanceTrigger.focus();
+      }
+    }
+    elements.heroAssistanceTrigger.addEventListener("click", function () {
+      setHeroAssistanceOpen(elements.heroAssistance.hidden);
+    });
+    elements.heroAssistanceClose.addEventListener("click", function () {
+      setHeroAssistanceOpen(false);
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !elements.heroAssistance.hidden) {
+        setHeroAssistanceOpen(false);
+      }
+    });
+
     elements.landingExplore.addEventListener("click", function (event) {
       event.preventDefault();
       document.body.classList.add("catalogue-open");

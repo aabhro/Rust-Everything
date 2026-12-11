@@ -51,3 +51,33 @@ Do not guess platform support, project status, license or feature claims. Link t
 ## Scope
 
 This repository includes more than Windows desktop replacements. It also covers terminal programs, development tooling, self-hosted services, libraries and frameworks. Make the project's type clear so readers do not mistake a library or server for an installable Windows application.
+
+
+## Opening issues and pull requests
+
+Use an issue to suggest a project or report a problem before starting larger work. The repository provides separate GitHub issue templates:
+
+- **Project suggestion:** include the official URL, the project's meaningful Rust component, the best catalogue category, and any platform or status details that can be verified.
+- **Bug report:** explain what happened, how to reproduce it, and what you expected to happen.
+
+Suggested issue title formats:
+
+- `[Project suggestion] Project Name`
+- `[Bug] Short description of the problem`
+
+For code or catalogue changes, fork the repository, create a focused branch, make the change, push it to your fork, and open a pull request against `main`.
+
+Suggested pull request title prefixes:
+
+- `catalog: add project-name`
+- `fix: describe the correction`
+- `docs: describe the documentation change`
+- `ui: describe the interface change`
+
+Use the pull-request template and include:
+
+1. **Summary:** what problem the change solves.
+2. **Changes:** the files or behaviour changed.
+3. **Verification:** checks performed, plus screenshots for visual changes.
+
+Keep a pull request focused, link a related issue when applicable, and complete the catalogue quality checklist above when adding or removing entries.

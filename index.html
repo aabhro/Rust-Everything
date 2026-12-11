@@ -18,6 +18,78 @@
 </head>
 <body>
   <section class="landing-screen" aria-label="Ferris mascot introduction">
+    <nav class="hero-utility-stack" aria-label="Project links">
+      <a class="hero-utility-button" href="https://github.com/aabhro/Rust-Everything" target="_blank" rel="noopener noreferrer" aria-label="Open Rust Everything on GitHub" title="GitHub">
+        <ui-icon name="github" size="19" aria-hidden="true"></ui-icon>
+        <span class="sr-only">GitHub repository</span>
+      </a>
+      <button class="hero-utility-button" id="hero-assistance-trigger" type="button" aria-label="Contribution assistance" aria-controls="hero-assistance" aria-expanded="false" title="How to contribute">
+        <ui-icon name="circle-help" size="19" aria-hidden="true"></ui-icon>
+        <span class="sr-only">How to contribute</span>
+      </button>
+    </nav>
+    <aside class="hero-assistance" id="hero-assistance" aria-labelledby="hero-assistance-title" tabindex="-1" hidden>
+      <div class="hero-assistance-header">
+        <div>
+          <p class="hero-assistance-kicker">Open source · Community powered</p>
+          <h2 id="hero-assistance-title">Help this catalogue grow</h2>
+          <p>Found a useful Rust project, spotted an error, or want to improve the site? Here is the quickest way to help.</p>
+        </div>
+        <button class="hero-assistance-close" id="hero-assistance-close" type="button" aria-label="Close contribution assistance" title="Close">
+          <ui-icon name="x" size="18" aria-hidden="true"></ui-icon>
+        </button>
+      </div>
+
+      <div class="hero-assistance-body">
+        <section class="hero-assistance-section">
+          <h3><ui-icon name="message-square-plus" size="17" aria-hidden="true"></ui-icon> Start with an issue</h3>
+          <p>Use an issue to suggest a project or report a problem. GitHub will open the matching template so the details arrive in a consistent format.</p>
+          <div class="hero-assistance-actions">
+            <a href="https://github.com/aabhro/Rust-Everything/issues/new?template=project_suggestion.md" target="_blank" rel="noopener noreferrer">Suggest a project <ui-icon name="arrow-up-right" size="14" aria-hidden="true"></ui-icon></a>
+            <a href="https://github.com/aabhro/Rust-Everything/issues/new?template=bug_report.md" target="_blank" rel="noopener noreferrer">Report a bug <ui-icon name="arrow-up-right" size="14" aria-hidden="true"></ui-icon></a>
+            <a href="https://github.com/aabhro/Rust-Everything/issues" target="_blank" rel="noopener noreferrer">Browse issues <ui-icon name="arrow-up-right" size="14" aria-hidden="true"></ui-icon></a>
+          </div>
+        </section>
+
+        <section class="hero-assistance-section">
+          <h3><ui-icon name="git-pull-request" size="17" aria-hidden="true"></ui-icon> Open a pull request</h3>
+          <ol>
+            <li>Fork the repository and create a focused branch.</li>
+            <li>Make your change, then push the branch to your fork.</li>
+            <li>Choose <strong>Compare &amp; pull request</strong> on GitHub and set the base to <code>main</code>.</li>
+            <li>Describe what changed, how you checked it, and link a related issue when there is one.</li>
+          </ol>
+          <p class="hero-assistance-note">Keep each pull request focused on one improvement. The repository includes a pull-request template to guide the description.</p>
+          <div class="hero-assistance-actions">
+            <a href="https://github.com/aabhro/Rust-Everything/pulls" target="_blank" rel="noopener noreferrer">Browse pull requests <ui-icon name="arrow-up-right" size="14" aria-hidden="true"></ui-icon></a>
+          </div>
+        </section>
+
+        <section class="hero-assistance-section">
+          <h3><ui-icon name="list-checks" size="17" aria-hidden="true"></ui-icon> Catalogue entry format</h3>
+          <p>For a new project, add one concise bullet to the most relevant file under <code>catalog/</code>:</p>
+          <pre><code>* [Project Name](https://github.com/OWNER/REPOSITORY) - A concise, factual description of what it does.</code></pre>
+          <ul>
+            <li>Rust must power the main implementation, core engine, or a significant backend.</li>
+            <li>Use the official project URL and state platforms only when documented.</li>
+            <li>Choose one primary category, avoid duplicates, and alphabetize where practical.</li>
+            <li>Update counts in <code>catalog/README.md</code> when records are added or removed.</li>
+          </ul>
+        </section>
+
+        <section class="hero-assistance-section">
+          <h3><ui-icon name="file-text" size="17" aria-hidden="true"></ui-icon> Helpful PR titles</h3>
+          <pre><code>catalog: add project-name
+fix: describe the correction
+docs: clarify contribution guidance
+ui: describe the interface change</code></pre>
+          <p>Use the PR template sections <strong>Summary</strong>, <strong>Changes</strong>, and <strong>Verification</strong>. Mention any screenshots for visual changes.</p>
+          <div class="hero-assistance-actions">
+            <a href="https://github.com/aabhro/Rust-Everything/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Full contributing guide <ui-icon name="arrow-up-right" size="14" aria-hidden="true"></ui-icon></a>
+          </div>
+        </section>
+      </div>
+    </aside>
     <div class="landing-art landing-art--centered" data-od-id="stage">
       <div class="landing-focal" data-od-id="focal">
         <img class="landing-mascot" src="assets/ferris.svg" alt="Ferris, the Rust programming language crab mascot" width="720" height="640" fetchpriority="high">
