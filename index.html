@@ -18,9 +18,15 @@
 </head>
 <body>
   <section class="landing-screen" aria-label="Welcome to Rust Everything">
-    <div class="landing-art">
-      <h1 class="landing-wordmark" aria-hidden="true"><span>Rust</span><span>Everything</span></h1>
-      <img class="landing-mascot" src="assets/ferris.svg" alt="Ferris, the Rust programming language crab mascot" width="720" height="720" fetchpriority="high">
+    <div class="landing-art" data-od-id="stage">
+      <h1 class="landing-wordmark" data-od-id="headline"><span>Rust</span><span>Everything</span><small>TOOLS · BUILT IN RUST</small></h1>
+      <div class="landing-focal" data-od-id="focal">
+        <span class="landing-orbit landing-orbit--outer" data-od-id="ring" aria-hidden="true"></span>
+        <span class="landing-orbit landing-orbit--middle" aria-hidden="true"></span>
+        <span class="landing-orbit landing-orbit--inner" aria-hidden="true"></span>
+        <img class="landing-mascot" src="assets/ferris.svg" alt="Ferris, the Rust programming language crab mascot" width="720" height="720" fetchpriority="high">
+        <span class="landing-focal-label">EST. IN RUST</span>
+      </div>
     </div>
     <ui-button id="landing-explore" class="hero-cta" variant="primary">Explore the list</ui-button>
   </section>
