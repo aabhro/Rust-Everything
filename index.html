@@ -27,19 +27,8 @@
   </section>
 
   <div class="app-shell">
-    <ui-sidebar id="catalog-sidebar" heading="Rust Everything" label="Directory navigation" width="248px" breakpoint="900">
-      <ui-sidebar-item href="#all" icon="layout-dashboard" label="All sections" active></ui-sidebar-item>
-      <ui-sidebar-item icon="folder" label="Applications" expanded>
-        <ui-sidebar-item href="#desktop" icon="folder-open" label="Desktop, media & productivity"></ui-sidebar-item>
-        <ui-sidebar-item href="#systems" icon="settings" label="Systems, security & infrastructure"></ui-sidebar-item>
-      </ui-sidebar-item>
-      <ui-sidebar-item href="#development" icon="terminal" label="Development tools"></ui-sidebar-item>
-      <ui-sidebar-item icon="package" label="Libraries" expanded>
-        <ui-sidebar-item href="#ai-libraries" icon="package" label="AI, data & computation"></ui-sidebar-item>
-        <ui-sidebar-item href="#systems-libraries" icon="package" label="Systems & networking"></ui-sidebar-item>
-        <ui-sidebar-item href="#gui-libraries" icon="book-open" label="GUI, media & text"></ui-sidebar-item>
-      </ui-sidebar-item>
-      <ui-sidebar-item href="#resources" icon="book-open" label="Registries & resources"></ui-sidebar-item>
+    <ui-sidebar id="catalog-sidebar" heading="Rust Everything" label="Directory navigation" width="248px" breakpoint="900" collapsible>
+      <ui-tree-view id="catalog-tree" label="Catalogue sections" selectable max-visible-nodes="5000"></ui-tree-view>
       <div slot="footer" class="sidebar-foot">
         <a href="https://github.com/aabhro/Rust-Everything" target="_blank" rel="noopener noreferrer" aria-label="View source on GitHub" title="View source on GitHub"><ui-icon name="github" size="17"></ui-icon></a>
       </div>
