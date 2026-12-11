@@ -31,6 +31,7 @@
     searchTrigger: document.getElementById("search-trigger"),
     guideTrigger: document.getElementById("guide-trigger"),
     exploreList: document.getElementById("explore-list"),
+    landingExplore: document.getElementById("landing-explore"),
     tour: document.getElementById("first-visit-guide"),
     palette: document.getElementById("project-search"),
     typeFilter: document.getElementById("type-filter"),
@@ -682,6 +683,18 @@
   }
 
   function bindEvents() {
+    elements.landingExplore.addEventListener("click", function (event) {
+      event.preventDefault();
+      document.body.classList.add("catalogue-open");
+      state.exploreRequested = true;
+      window.location.hash = "catalogue-start";
+      window.requestAnimationFrame(function () {
+        scrollToElement("catalogue-start");
+        var start = document.getElementById("catalogue-start");
+        if (start) start.focus({ preventScroll: true });
+        maybeStartFirstVisitGuide();
+      });
+    });
     elements.mobileNav.addEventListener("click", function () { elements.sidebar.openMobile(); });
     elements.searchTrigger.addEventListener("click", function () { elements.palette.open(); });
     elements.exploreList.addEventListener("click", function () {
