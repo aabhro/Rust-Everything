@@ -327,7 +327,6 @@
 
     var fragments = { subsections: [] };
     var body = renderSectionTree(module.sections, query, module, fragments);
-    root.appendChild(body);
 
     if (fragments.subsections.length > 1) {
       var nav = document.createElement("nav");
@@ -339,9 +338,10 @@
         if (section.depth > 0) link.style.marginLeft = (section.depth * 9) + "px";
         nav.appendChild(link);
       });
-      root.insertBefore(nav, body);
+      root.appendChild(nav);
     }
 
+    root.appendChild(body);
     return root;
   }
 
