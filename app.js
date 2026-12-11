@@ -232,7 +232,8 @@
       var count = document.createElement("span");
       count.className = "index-link-count";
       count.textContent = module.visibleCount.toLocaleString();
-      count.setAttribute("aria-label", module.visibleCount.toLocaleString() +
+      count.setAttribute("aria-hidden", "true");
+      anchor.setAttribute("aria-label", module.label + ", " + module.visibleCount.toLocaleString() +
         (module.visibleCount === 1 ? " entry" : " entries"));
 
       anchor.replaceChildren(icon, label, count);
