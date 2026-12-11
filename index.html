@@ -16,6 +16,11 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <section class="landing-screen" aria-label="Welcome to Rust Everything">
+    <img class="landing-mascot" src="https://blog.logrocket.com/wp-content/uploads/2022/05/ferris-crab-rust-programming-language-official-mascot.png" alt="Ferris, the Rust programming language crab mascot" width="720" height="720" fetchpriority="high">
+    <a class="landing-cta" id="landing-explore" href="#catalogue-start">Explore the list <ui-icon name="arrow-right" size="17"></ui-icon></a>
+  </section>
+
   <div class="app-shell">
     <ui-sidebar id="catalog-sidebar" heading="Rust Everything" label="Directory navigation" width="248px" breakpoint="900">
       <ui-sidebar-item href="#all" icon="layout-dashboard" label="All sections" active></ui-sidebar-item>
@@ -56,11 +61,6 @@
           <ui-button id="theme-trigger" class="m-motion m-press" variant="subtle" icon="moon" label="Switch to light theme"></ui-button>
         </div>
       </header>
-
-      <section class="hero" aria-label="Rust Everything welcome">
-        <img class="hero-mascot" src="assets/crab-mascot.svg" alt="The friendly orange crab mascot for Rust Everything" width="720" height="476">
-        <ui-button id="explore-list" class="m-motion m-press hero-cta" variant="primary" size="lg" icon="arrow-right">Explore the list</ui-button>
-      </section>
 
       <div class="page-content">
         <section id="catalogue-start" class="page-heading" aria-labelledby="page-title" tabindex="-1">
