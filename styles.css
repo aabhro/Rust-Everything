@@ -96,6 +96,7 @@ ui-sidebar {
 .ui-side-group { margin-left: 15px; padding-left: 9px; }
 .ui-side-group .ui-side-link { min-height: 33px; font-size: 12px; }
 .ui-side-link[aria-current="page"] { color: var(--app-text); }
+.ui-side-link[aria-current="page"]::before { display: none; }
 .sidebar-foot {
   display: flex;
   align-items: center;
