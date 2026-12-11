@@ -522,7 +522,7 @@ ui-sidebar[collapsed]:not([data-mobile]) {
 }
 
 
-/* Hero contribution shortcuts and the contextual assistance panel. */
+/* Hero contribution shortcuts and inline assistance. */
 .hero-utility-stack {
   position: absolute;
   top: 24px;
@@ -561,21 +561,16 @@ ui-sidebar[collapsed]:not([data-mobile]) {
   outline: 2px solid var(--app-accent);
   outline-offset: 3px;
 }
+.github-mark {
+  display: block;
+  flex: 0 0 auto;
+}
 .hero-assistance {
-  position: absolute;
-  z-index: 29;
-  top: 24px;
-  right: 82px;
-  display: flex;
-  width: min(440px, calc(100vw - 124px));
-  max-height: calc(100svh - 48px);
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--app-border);
-  border-radius: 16px;
-  background: var(--app-bg);
+  position: relative;
+  width: min(820px, calc(100% - 40px));
+  margin: 26px auto 42px;
+  border-top: 1px solid var(--app-border-soft);
   color: var(--app-text);
-  box-shadow: 0 20px 70px rgba(0, 0, 0, .24);
 }
 .hero-assistance[hidden] {
   display: none;
@@ -585,7 +580,7 @@ ui-sidebar[collapsed]:not([data-mobile]) {
   align-items: flex-start;
   justify-content: space-between;
   gap: 18px;
-  padding: 21px 20px 17px;
+  padding: 24px 0 17px;
   border-bottom: 1px solid var(--app-border-soft);
 }
 .hero-assistance-kicker {
@@ -605,25 +600,23 @@ ui-sidebar[collapsed]:not([data-mobile]) {
   line-height: 1.25;
 }
 .hero-assistance-header p:not(.hero-assistance-kicker) {
-  max-width: 350px;
+  max-width: 560px;
   margin: 8px 0 0;
   color: var(--app-secondary);
   font-size: 13px;
   line-height: 1.55;
 }
 .hero-assistance-close {
-  width: 34px;
-  height: 34px;
-  flex-basis: 34px;
+  width: 36px;
+  height: 36px;
+  flex-basis: 36px;
   border-color: var(--app-border-soft);
 }
 .hero-assistance-body {
-  overflow-y: auto;
-  padding: 0 20px 18px;
-  overscroll-behavior: contain;
+  padding: 0 0 14px;
 }
 .hero-assistance-section {
-  padding: 17px 0;
+  padding: 19px 0;
   border-bottom: 1px solid var(--app-border-soft);
 }
 .hero-assistance-section:last-child {
@@ -727,30 +720,14 @@ ui-sidebar[collapsed]:not([data-mobile]) {
     flex-basis: 40px;
   }
   .hero-assistance {
-    top: 14px;
-    right: 62px;
-    width: calc(100vw - 88px);
-    max-height: calc(100svh - 28px);
-    border-radius: 13px;
+    width: calc(100% - 32px);
+    margin-top: 20px;
   }
   .hero-assistance-header {
     gap: 10px;
-    padding: 17px 15px 14px;
+    padding-top: 18px;
   }
   .hero-assistance-header h2 {
     font-size: 18px;
-  }
-  .hero-assistance-body {
-    padding-inline: 15px;
-  }
-}
-@media (max-width: 380px) {
-  .hero-assistance {
-    position: fixed;
-    top: 12px;
-    right: 12px;
-    left: 12px;
-    width: auto;
-    max-height: calc(100svh - 24px);
   }
 }

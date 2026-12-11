@@ -884,7 +884,12 @@
       elements.heroAssistance.hidden = !open;
       elements.heroAssistanceTrigger.setAttribute("aria-expanded", String(open));
       if (open) {
-        elements.heroAssistanceClose.focus();
+        var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        elements.heroAssistance.scrollIntoView({
+          behavior: reducedMotion ? "auto" : "smooth",
+          block: "start"
+        });
+        elements.heroAssistanceClose.focus({ preventScroll: true });
       } else {
         elements.heroAssistanceTrigger.focus();
       }
