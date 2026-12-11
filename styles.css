@@ -506,3 +506,7 @@ ui-sidebar[collapsed]:not([data-mobile]) #catalog-tree .ui-tree-select span {
   white-space: nowrap;
   border: 0;
 }
+
+ui-sidebar[collapsed]:not([data-mobile]) {
+  flex-basis: var(--ui-sidebar-collapsed-width);
+}
