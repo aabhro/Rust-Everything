@@ -42,29 +42,17 @@
       </ui-sidebar-item>
       <ui-sidebar-item href="#resources" icon="book-open" label="Registries & resources"></ui-sidebar-item>
       <div slot="footer" class="sidebar-foot">
-        <span>Repository</span>
-        <a href="https://github.com/aabhro/Rust-Everything" target="_blank" rel="noopener noreferrer">View source <ui-icon name="external-link" size="12"></ui-icon></a>
+        <a href="https://github.com/aabhro/Rust-Everything" target="_blank" rel="noopener noreferrer" aria-label="View source on GitHub" title="View source on GitHub"><ui-icon name="github" size="17"></ui-icon></a>
       </div>
     </ui-sidebar>
 
     <main class="main-content" id="main-content">
       <header class="topbar">
-        <div class="topbar-leading">
-          <ui-button class="mobile-nav-button m-motion m-press" variant="subtle" icon="menu" label="Open directory navigation"></ui-button>
-          <div class="breadcrumb-line">
-            <span>Rust Everything</span>
-            <span class="breadcrumb-separator">/</span>
-            <strong id="breadcrumb-current">All sections</strong>
-          </div>
-        </div>
+        <ui-button class="mobile-nav-button m-motion m-press" variant="subtle" icon="menu" label="Open directory navigation"></ui-button>
         <div class="topbar-actions">
-          <ui-button id="guide-trigger" class="m-motion m-press guide-trigger" variant="subtle" icon="circle-help" label="Open the getting started guide">Guide</ui-button>
-          <ui-button id="search-trigger" class="m-motion m-press search-trigger" variant="secondary" icon="search">
-            Search <span class="search-shortcut">⌘ / Ctrl ⇧ K</span>
-          </ui-button>
-          <a class="topbar-link" href="https://github.com/aabhro/Rust-Everything" target="_blank" rel="noopener noreferrer">Repository <ui-icon name="external-link" size="13"></ui-icon></a>
+          <ui-button id="guide-trigger" class="m-motion m-press guide-trigger" variant="subtle" icon="circle-help" label="Getting started guide"></ui-button>
+          <ui-button id="search-trigger" class="m-motion m-press search-trigger" variant="secondary" icon="search" label="Search the catalogue"></ui-button>
           <ui-button id="appearance-trigger" class="m-motion m-press" variant="secondary" icon="palette" label="Appearance"></ui-button>
-          <ui-button id="theme-trigger" class="m-motion m-press" variant="subtle" icon="moon" label="Switch to light theme"></ui-button>
         </div>
       </header>
 
@@ -80,10 +68,10 @@
           </div>
         </section>
 
+        <div class="directory-selections" aria-label="Catalogue selections">
         <section class="directory-index" aria-labelledby="index-title">
           <div class="index-heading">
             <h2 id="index-title">Browse sections</h2>
-            <span id="index-hint">Jump to a catalogue module</span>
           </div>
           <nav id="directory-index-links" class="directory-index-links" aria-label="On this page"></nav>
         </section>
@@ -96,17 +84,10 @@
             <ui-option value="Libraries">Libraries</ui-option>
             <ui-option value="Registries & resources">Registries & resources</ui-option>
           </ui-select>
-          <ui-button id="starred-filter" class="m-motion m-press starred-filter" variant="secondary" icon="star">Starred picks only</ui-button>
-          <p class="star-legend"><ui-icon name="star" size="12"></ui-icon> Featured projects and one recommended starting point per subsection.</p>
+          <ui-button id="starred-filter" class="m-motion m-press starred-filter" variant="secondary" icon="star">Starred picks</ui-button>
         </section>
 
-        <div class="results-heading">
-          <div>
-            <h2 id="results-title">Directory</h2>
-            <p id="results-description">Loading catalogue sections.</p>
-          </div>
-          <span id="result-count" class="result-count" aria-live="polite">Loading</span>
-        </div>
+        <div class="sr-only" aria-live="polite"><span id="result-count">Loading</span></div>
 
         <div id="loading-state" class="loading-state" aria-label="Loading directory">
           <ui-skeleton variant="text" lines="5" label="Loading catalogue modules"></ui-skeleton>
@@ -115,21 +96,21 @@
         <div id="directory-content" class="directory-content" hidden></div>
 
         <div id="empty-state" class="empty-state" hidden>
-          <ui-empty-state icon="star" title="No starred entries in this view" description="Clear the starred-only filter to return to the full directory.">
+          <ui-empty-state icon="star" title="No starred entries in this view" description="Clear the filter to see all entries.">
             <ui-button id="clear-starred" class="m-motion m-press" variant="secondary">Show all entries</ui-button>
           </ui-empty-state>
         </div>
 
         <div id="error-state" class="error-state" hidden>
-          <ui-empty-state icon="triangle-alert" title="The catalogue could not be loaded" description="Check your connection and retry. This directory reads its entries and recommendation metadata from this repository.">
+          <ui-empty-state icon="triangle-alert" title="The catalogue could not be loaded" description="Check your connection and retry.">
             <ui-button id="retry-button" class="m-motion m-press" variant="secondary">Retry loading</ui-button>
           </ui-empty-state>
         </div>
 
+        </div>
         <p id="source-warning" class="source-warning" role="status" hidden></p>
 
         <footer class="page-footer">
-          <span>Directory data and editorial picks are versioned alongside the Markdown catalogue.</span>
           <div>
             <a href="catalog/README.md">Catalogue index</a>
             <a href="SOURCES.md">Sources & attribution</a>

@@ -51,7 +51,37 @@
         
         
         
-    </defs><sodipodi:namedview
+    </defs>
+<style type="text/css"><![CDATA[
+  #ferris-character {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ferris-float 5.2s ease-in-out infinite;
+  }
+  .ferris-wave-layer {
+    transform-box: fill-box;
+    transform-origin: 80% 100%;
+    animation: ferris-wave 4.6s ease-in-out infinite;
+  }
+  .ferris-wave-layer--second { animation-delay: 90ms; }
+  @keyframes ferris-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+  @keyframes ferris-wave {
+    0%, 100% { transform: rotate(0deg); }
+    14% { transform: rotate(-9deg); }
+    22% { transform: rotate(-13deg); }
+    30% { transform: rotate(-6deg); }
+    38% { transform: rotate(-12deg); }
+    48% { transform: rotate(-4deg); }
+    58% { transform: rotate(0deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #ferris-character, .ferris-wave-layer { animation: none; }
+  }
+]]></style>
+<sodipodi:namedview
    pagecolor="#ffffff"
    bordercolor="#666666"
    borderopacity="1"
@@ -76,6 +106,7 @@
    fit-margin-left="0"
    fit-margin-right="0"
    fit-margin-bottom="0" />
+<g id="ferris-character">
     <g
    transform="translate(1004.7373,594.82633)"
    id="g1102">
@@ -132,7 +163,7 @@
    style="fill:#ffffff;fill-rule:nonzero"
    id="path1124"
    inkscape:connector-curvature="0" />
-        </g><g
+        </g><g class="ferris-wave-layer"><g
    transform="rotate(20.303911,-790.06294,1139.3176)"
    id="g1134">
             <path
@@ -145,7 +176,7 @@
    style="clip-rule:evenodd;fill:#f74c00;fill-rule:nonzero;stroke-linejoin:round;stroke-miterlimit:1.41421"
    id="path1132-5"
    inkscape:connector-curvature="0"
-   sodipodi:nodetypes="cccccccssc" /></g>
+   sodipodi:nodetypes="cccccccssc" /></g></g>
 <path
    style="opacity:0;fill:url(#radialGradient1714);fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
    d="m 109.61331,866.08651 c 22.15385,-142.15384 5.53846,-734.76923 5.53846,-734.76923 278.15385,35.69231 610.47944,29.47927 950.76923,-20.30769 -58.3146,296.20233 -37.5767,494.79146 -20.3077,753.23077 C 753.921,833.47113 496.70402,811.2657 109.61331,866.08651 Z"
@@ -168,7 +199,7 @@
          width="339.87323"
          height="59.972878"
          x="-90.347015"
-         y="67.250732" /></g></g></g><g
+         y="67.250732" /></g></g></g><g class="ferris-wave-layer ferris-wave-layer--second"><g
    transform="rotate(20.303911,-790.06294,1139.3176)"
    id="g1099">
             <path
@@ -182,7 +213,7 @@
    style="clip-rule:evenodd;fill:#f74c00;fill-rule:nonzero;stroke-linejoin:round;stroke-miterlimit:1.41421"
    id="path1097"
    inkscape:connector-curvature="0"
-   sodipodi:nodetypes="cccccccssc" /></g><g
+   sodipodi:nodetypes="cccccccssc" /></g></g><g
    id="g1176"
    transform="rotate(-22.773419,834.58816,658.75365)"><rect
      style="fill:#cac17c;fill-opacity:1;stroke-width:7.55906;stroke-linejoin:round;stop-color:#000000"
@@ -215,4 +246,5 @@
    id="path1196"
    inkscape:connector-curvature="0"
    sodipodi:nodetypes="cccccccc" />
-        </g></svg>
+        </g></g>
+</svg>
