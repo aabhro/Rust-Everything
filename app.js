@@ -45,7 +45,6 @@
     total: document.getElementById("total-count"),
     resultCount: document.getElementById("result-count"),
     warning: document.getElementById("source-warning"),
-    themeTrigger: document.getElementById("theme-trigger"),
     appearanceTrigger: document.getElementById("appearance-trigger"),
     drawer: document.getElementById("appearance-drawer"),
     appearanceClose: document.getElementById("appearance-close"),
@@ -661,9 +660,6 @@
       document.documentElement.setAttribute("data-ui-theme", mode);
     }
     elements.themeSelect.value = mode;
-    elements.themeTrigger.setAttribute("icon", mode === "light" ? "moon" : "sun");
-    elements.themeTrigger.setAttribute("label", mode === "light" ? "Switch to dark theme" : "Switch to light theme");
-    elements.themeTrigger.setAttribute("aria-label", mode === "light" ? "Switch to dark theme" : "Switch to light theme");
     if (persist) {
       try { localStorage.setItem(STORAGE.theme, mode); } catch (error) { /* Storage may be unavailable. */ }
     }
@@ -712,10 +708,6 @@
     elements.retry.addEventListener("click", loadCatalogue);
     elements.appearanceTrigger.addEventListener("click", function () { elements.drawer.show(); });
     elements.appearanceClose.addEventListener("click", function () { elements.drawer.close("done"); });
-    elements.themeTrigger.addEventListener("click", function () {
-      var current = document.documentElement.getAttribute("data-ui-theme") || "dark";
-      setTheme(current === "light" ? "dark" : "light", true);
-    });
     elements.themeSelect.addEventListener("ui-change", function (event) {
       setTheme(event.detail && event.detail.value ? event.detail.value : "dark", true);
     });
