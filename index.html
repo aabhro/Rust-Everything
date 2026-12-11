@@ -17,13 +17,12 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <section class="landing-screen" aria-label="Welcome to Rust Everything">
-    <div class="landing-art" data-od-id="stage">
-      <h1 class="landing-wordmark" data-od-id="headline"><span>Rust</span><span>Everything</span></h1>
-      <ui-button id="landing-explore" class="hero-cta" variant="primary">Explore the list</ui-button>
+  <section class="landing-screen" aria-label="Ferris mascot introduction">
+    <div class="landing-art landing-art--centered" data-od-id="stage">
       <div class="landing-focal" data-od-id="focal">
-        <img class="landing-mascot" src="assets/ferris.svg" alt="Ferris, the Rust programming language crab mascot" width="720" height="720" fetchpriority="high">
+        <img class="landing-mascot" src="assets/ferris.svg" alt="Ferris, the Rust programming language crab mascot" width="720" height="640" fetchpriority="high">
       </div>
+      <ui-button id="landing-explore" class="hero-cta" variant="primary">Explore the list</ui-button>
     </div>
   </section>
 
@@ -48,11 +47,11 @@
 
     <main class="main-content" id="main-content">
       <header class="topbar">
-        <ui-button class="mobile-nav-button m-motion m-press" variant="subtle" icon="menu" label="Open directory navigation"></ui-button>
+        <ui-button class="mobile-nav-button m-motion m-press" variant="subtle" icon="menu" label="Open directory navigation" title="Open navigation"></ui-button>
         <div class="topbar-actions">
-          <ui-button id="guide-trigger" class="m-motion m-press guide-trigger" variant="subtle" icon="circle-help" label="Getting started guide"></ui-button>
-          <ui-button id="search-trigger" class="m-motion m-press search-trigger" variant="secondary" icon="search" label="Search the catalogue"></ui-button>
-          <ui-button id="appearance-trigger" class="m-motion m-press" variant="secondary" icon="palette" label="Appearance"></ui-button>
+          <ui-button id="guide-trigger" class="m-motion m-press guide-trigger" variant="subtle" icon="circle-help" label="Getting started guide" title="Getting started"></ui-button>
+          <ui-button id="search-trigger" class="m-motion m-press search-trigger" variant="secondary" icon="search" label="Search the catalogue" title="Search"></ui-button>
+          <ui-button id="appearance-trigger" class="m-motion m-press" variant="secondary" icon="palette" label="Appearance" title="Appearance"></ui-button>
         </div>
       </header>
 
