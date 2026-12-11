@@ -21,12 +21,14 @@
     starredOnly: false,
     failures: [],
     exploreRequested: false,
+    activeTreeId: null,
     guideQueued: false,
     unregisterCommands: null
   };
 
   var elements = {
     sidebar: document.getElementById("catalog-sidebar"),
+    tree: document.getElementById("catalog-tree"),
     mobileNav: document.querySelector(".mobile-nav-button"),
     searchTrigger: document.getElementById("search-trigger"),
     guideTrigger: document.getElementById("guide-trigger"),
@@ -192,11 +194,115 @@
     return own + section.children.reduce(function (sum, child) { return sum + countVisibleEntries(child, query); }, 0);
   }
 
-  function setActiveNavigation() {
-    var currentHref = state.module ? "#" + state.module : "#all";
-    elements.sidebar.querySelectorAll("ui-sidebar-item[href]").forEach(function (item) {
-      item.toggleAttribute("active", item.getAttribute("href") === currentHref);
+  function treeSectionNode(section) {
+    if (!sectionHasVisibleEntries(section, "")) return null;
+    var children = section.children.map(treeSectionNode).filter(Boolean);
+    return {
+      id: section.id,
+      label: section.title,
+      children: children
+    };
+  }
+
+  function renderTree(modules) {
+    if (!elements.tree) return;
+    var nodes = modules.map(function (module) {
+      return {
+        id: module.id,
+        label: module.label,
+        icon: ({
+          desktop: "monitor",
+          systems: "server",
+          development: "terminal",
+          "ai-libraries": "brain-circuit",
+          "systems-libraries": "network",
+          "gui-libraries": "panels-top-left",
+          resources: "book-open"
+        })[module.id] || "folder",
+        children: module.sections.map(treeSectionNode).filter(Boolean)
+      };
     });
+
+    var expandedBeforeRender = elements.tree.expanded || [];
+    var validIds = new Set();
+    function collectIds(items) {
+      items.forEach(function (item) {
+        validIds.add(String(item.id));
+        collectIds(item.children || []);
+      });
+    }
+    collectIds(nodes);
+
+    elements.tree.data = nodes;
+    elements.tree.expanded = expandedBeforeRender.filter(function (id) {
+      return validIds.has(String(id));
+    });
+    if (state.activeTreeId && validIds.has(String(state.activeTreeId))) {
+      syncTreeActiveNode(state.activeTreeId);
+    } else {
+      state.activeTreeId = null;
+      elements.tree.value = [];
+    }
+  }
+
+  function syncTreeActiveNode(id) {
+    if (!elements.tree || !id) return;
+    var found = elements.tree.find(id);
+    if (!found) return;
+
+    var expanded = new Set(elements.tree.expanded || []);
+    var parent = found.parent;
+    while (parent) {
+      expanded.add(String(parent.id));
+      var parentRecord = elements.tree.find(parent.id);
+      parent = parentRecord ? parentRecord.parent : null;
+    }
+
+    var nextExpanded = Array.from(expanded);
+    var currentExpanded = elements.tree.expanded || [];
+    var changed = nextExpanded.length !== currentExpanded.length ||
+      nextExpanded.some(function (value) { return currentExpanded.indexOf(value) < 0; });
+    if (changed) elements.tree.expanded = nextExpanded;
+
+    var selected = elements.tree.value || [];
+    if (selected.length !== 1 || String(selected[0]) !== String(id)) {
+      elements.tree.value = [String(id)];
+    }
+    state.activeTreeId = String(id);
+  }
+
+  function updateTreeActiveFromScroll() {
+    if (!elements.tree || !elements.directory || elements.directory.hidden) return;
+    var targets = elements.directory.querySelectorAll(".directory-module[id], .directory-section[id]");
+    if (!targets.length) return;
+
+    var marker = Math.max(104, Math.min(160, window.innerHeight * 0.22));
+    var active = null;
+    targets.forEach(function (target) {
+      if (target.getBoundingClientRect().top <= marker) active = target;
+    });
+    if (active) syncTreeActiveNode(active.id);
+  }
+
+  var treeScrollFrame = null;
+  function scheduleTreeActiveUpdate() {
+    if (treeScrollFrame !== null) return;
+    treeScrollFrame = window.requestAnimationFrame(function () {
+      treeScrollFrame = null;
+      updateTreeActiveFromScroll();
+    });
+  }
+
+  function navigateTreeNode(id) {
+    var found = elements.tree && elements.tree.find(id);
+    var target = document.getElementById(String(id));
+    if (!found || !target) return;
+    syncTreeActiveNode(id);
+    if (window.history && typeof window.history.replaceState === "function") {
+      window.history.replaceState(null, "", "#" + String(id));
+    }
+    scrollToElement(id);
+    if (elements.sidebar.mobile) elements.sidebar.closeMobile();
   }
 
   function scrollToElement(id) {
@@ -380,6 +486,7 @@
 
     var query = "";
     renderIndex(modules);
+    renderTree(modules);
 
     if (!visibleCount) {
       elements.directory.hidden = true;
@@ -394,7 +501,7 @@
 
     elements.starredFilter.classList.toggle("is-active", state.starredOnly);
     elements.starredFilter.setAttribute("aria-pressed", String(state.starredOnly));
-    setActiveNavigation();
+    scheduleTreeActiveUpdate();
   }
 
   function applyRecommendations(data) {
@@ -706,17 +813,17 @@
       state.starredOnly = false;
       renderDirectory();
     });
-    elements.sidebar.addEventListener("ui-select", function (event) {
-      var href = event.detail && event.detail.href ? event.detail.href : "";
-      if (!href) return;
-      event.preventDefault();
-      state.module = href === "#all" ? null : href.slice(1);
-      state.type = "all";
-      state.starredOnly = false;
-      elements.typeFilter.value = "all";
-      renderDirectory();
-      if (state.module) scrollToElement(state.module);
+    elements.tree.addEventListener("ui-change", function (event) {
+      var node = event.detail && event.detail.node;
+      if (node && node.id) navigateTreeNode(node.id);
     });
+    elements.tree.addEventListener("ui-activate", function (event) {
+      var id = event.detail && event.detail.id;
+      if (id) navigateTreeNode(id);
+    });
+    window.addEventListener("scroll", scheduleTreeActiveUpdate, { passive: true });
+    window.addEventListener("resize", scheduleTreeActiveUpdate);
+    window.addEventListener("hashchange", scheduleTreeActiveUpdate);
     elements.retry.addEventListener("click", loadCatalogue);
     elements.appearanceTrigger.addEventListener("click", function () { elements.drawer.show(); });
     elements.appearanceClose.addEventListener("click", function () { elements.drawer.close("done"); });
