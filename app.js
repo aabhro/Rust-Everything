@@ -203,6 +203,43 @@
     };
   }
 
+  function setOmorphiaTooltip(target, content, layout) {
+    if (!target || !content) return;
+    var wrapper = target.parentElement;
+    if (!wrapper || wrapper.localName !== "ui-tooltip") {
+      var parent = target.parentNode;
+      var next = target.nextSibling;
+      wrapper = document.createElement("ui-tooltip");
+      wrapper.setAttribute("placement", "right");
+      wrapper.appendChild(target);
+      parent.insertBefore(wrapper, next);
+    }
+
+    wrapper.setAttribute("content", content);
+    wrapper.setAttribute("placement", "right");
+    target.removeAttribute("title");
+
+    if (layout === "tree-select") {
+      wrapper.style.display = "flex";
+      wrapper.style.flex = "1 1 auto";
+      wrapper.style.minWidth = "0";
+    } else if (layout === "tree-toggle") {
+      wrapper.style.display = "grid";
+      wrapper.style.flex = "0 0 24px";
+      wrapper.style.width = "24px";
+      wrapper.style.height = "26px";
+      wrapper.style.placeItems = "center";
+    } else if (layout === "sidebar-toggle") {
+      wrapper.style.display = "block";
+      wrapper.style.width = "100%";
+    } else if (layout === "source-link") {
+      wrapper.style.display = "inline-flex";
+      wrapper.style.flex = "0 0 32px";
+      wrapper.style.width = "32px";
+      wrapper.style.height = "32px";
+    }
+  }
+
   function decorateTreeButtons() {
     if (elements.tree) {
       elements.tree.querySelectorAll(".ui-tree-row[data-node-id]").forEach(function (row) {
@@ -210,20 +247,36 @@
         var button = row.querySelector(".ui-tree-select");
         var toggle = row.querySelector(".ui-tree-toggle");
         if (record && button) {
-          button.title = record.node.label;
           button.setAttribute("aria-label", record.node.label);
+          setOmorphiaTooltip(button, record.node.label, "tree-select");
         }
-        if (toggle) toggle.title = toggle.getAttribute("aria-label") || "Toggle section";
+        if (toggle) {
+          setOmorphiaTooltip(
+            toggle,
+            toggle.getAttribute("aria-label") || "Toggle section",
+            "tree-toggle"
+          );
+        }
       });
     }
+
     if (elements.sidebar) {
       var collapseButton = elements.sidebar.querySelector(".ui-side-foot .ui-side-link");
       if (collapseButton) {
         var action = elements.sidebar.mobile
           ? (elements.sidebar.hasAttribute("open") ? "Close navigation" : "Open navigation")
           : (elements.sidebar.collapsed ? "Expand sidebar" : "Collapse sidebar");
-        collapseButton.title = action;
         collapseButton.setAttribute("aria-label", action);
+        setOmorphiaTooltip(collapseButton, action, "sidebar-toggle");
+      }
+
+      var sourceLink = elements.sidebar.querySelector(".sidebar-foot a");
+      if (sourceLink) {
+        setOmorphiaTooltip(
+          sourceLink,
+          sourceLink.getAttribute("aria-label") || "View source on GitHub",
+          "source-link"
+        );
       }
     }
   }
@@ -440,6 +493,12 @@
       block.appendChild(heading);
 
       var visibleEntries = section.entries.filter(function (entry) { return isVisibleEntry(entry, query); });
+      var starredEntries = [];
+      var regularEntries = [];
+      visibleEntries.forEach(function (entry) {
+        (isStarred(entry) ? starredEntries : regularEntries).push(entry);
+      });
+      visibleEntries = starredEntries.concat(regularEntries);
       var total = countVisibleEntries(section, query);
       fragments.subsections.push({ id: section.id, title: section.title, count: total, depth: section.depth });
 
