@@ -332,3 +332,50 @@ body.catalogue-open .app-shell { display: flex; }
 @media (prefers-reduced-motion: reduce) {
   .landing-mascot { animation: none; }
 }
+
+
+/* Minimal Ferris hero: repository typography behind the mascot. */
+.landing-screen {
+  gap: 22px;
+  padding: 24px;
+}
+.landing-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 1120px);
+  height: min(68svh, 680px);
+  min-height: 340px;
+}
+.landing-wordmark {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: 0;
+  display: grid;
+  width: 100%;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  color: color-mix(in srgb, var(--app-text) 13%, transparent);
+  font-size: clamp(4rem, 11.5vw, 9.5rem);
+  font-weight: 700;
+  letter-spacing: -.09em;
+  line-height: .82;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+}
+.landing-wordmark span { display: block; }
+.landing-mascot {
+  position: relative;
+  z-index: 1;
+  width: clamp(250px, 36vw, 470px);
+  max-width: min(76vw, 470px);
+  max-height: 64svh;
+  animation: none;
+}
+@media (max-width: 600px) {
+  .landing-screen { gap: 20px; }
+  .landing-art { height: min(62svh, 560px); min-height: 300px; }
+  .landing-wordmark { font-size: clamp(3.8rem, 17vw, 6.5rem); }
+  .landing-mascot { width: min(76vw, 390px); max-height: 56svh; }
+}
