@@ -30,7 +30,6 @@
     mobileNav: document.querySelector(".mobile-nav-button"),
     searchTrigger: document.getElementById("search-trigger"),
     guideTrigger: document.getElementById("guide-trigger"),
-    exploreList: document.getElementById("explore-list"),
     landingExplore: document.getElementById("landing-explore"),
     tour: document.getElementById("first-visit-guide"),
     palette: document.getElementById("project-search"),
@@ -697,13 +696,6 @@
     });
     elements.mobileNav.addEventListener("click", function () { elements.sidebar.openMobile(); });
     elements.searchTrigger.addEventListener("click", function () { elements.palette.open(); });
-    elements.exploreList.addEventListener("click", function () {
-      state.exploreRequested = true;
-      scrollToElement("catalogue-start");
-      var start = document.getElementById("catalogue-start");
-      if (start) start.focus({ preventScroll: true });
-      maybeStartFirstVisitGuide();
-    });
     elements.guideTrigger.addEventListener("click", startGuide);
     elements.typeFilter.addEventListener("ui-change", function (event) {
       state.type = event.detail && event.detail.value ? event.detail.value : "all";
