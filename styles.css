@@ -340,11 +340,7 @@ body.catalogue-open .app-shell { display: flex; }
 .landing-screen {
   min-height: 100svh;
   padding: clamp(20px, 4vw, 48px);
-  background:
-    radial-gradient(ellipse 42rem 36rem at 50% 43%,
-      color-mix(in srgb, var(--app-accent) 8%, transparent),
-      transparent 74%),
-    var(--app-bg);
+  background: var(--app-bg);
 }
 .landing-art {
   width: min(100%, 820px);
@@ -356,45 +352,14 @@ body.catalogue-open .app-shell { display: flex; }
   width: min(84vw, 620px);
   aspect-ratio: 1.18;
 }
-.landing-focal::before {
-  content: "";
-  position: absolute;
-  inset: 5% 11% 3%;
-  border: 1px solid var(--app-border);
-  border-radius: 48% 48% 43% 43% / 58% 58% 35% 35%;
-  background:
-    linear-gradient(90deg,
-      transparent 49.85%,
-      color-mix(in srgb, var(--app-text) 5%, transparent) 50%,
-      transparent 50.15%),
-    radial-gradient(ellipse at 50% 38%,
-      color-mix(in srgb, var(--app-accent) 12%, transparent),
-      transparent 68%),
-    color-mix(in srgb, var(--app-bg) 96%, var(--app-secondary));
-  box-shadow:
-    inset 0 -42px 78px color-mix(in srgb, var(--app-accent) 4%, transparent),
-    0 30px 70px rgba(0, 0, 0, .12);
-  pointer-events: none;
-}
-.landing-focal::after {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  left: 50%;
-  bottom: 7%;
-  width: 42%;
-  height: 18px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(0, 0, 0, .2), transparent 72%);
-  pointer-events: none;
-}
+
+
 .landing-mascot {
   position: relative;
   z-index: 1;
   width: clamp(270px, 34vw, 430px);
   max-height: 54svh;
-  filter: drop-shadow(0 22px 18px rgba(0, 0, 0, .16));
+
 }
 .hero-cta {
   position: relative;
