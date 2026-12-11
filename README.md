@@ -8,6 +8,8 @@ The original idea was to find Rust replacements for everyday Windows software. T
   <strong>1,000+ projects and resources · 7 focused catalogue modules · open to contributions</strong>
 </p>
 
+<p align="center"><a href="https://aabhro.github.io/Rust-Everything/"><strong>Open the interactive catalogue browser</strong></a></p>
+
 ## Explore the catalogue
 
 Start with the [catalogue index](catalog/README.md), or jump directly into a section:
