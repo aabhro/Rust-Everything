@@ -65,15 +65,19 @@
         return;
       }
 
-      var match = line.match(/^\s*\*\s+\[([^\]]+)\]\((https?:\/\/[^)]+)\)(.*)$/);
+      var match = line.match(/^\*\s+\[([^\]]+)\]\((https?:\/\/[^)]+)\)(.*)$/);
       if (!match) return;
 
       var name = cleanDescription(match[1]);
       var url = match[2].trim();
       var tail = match[3] || "";
-      var descriptionMatch = tail.match(/^\s+-\s+(.+)$/);
+      var crateMatch = tail.match(/\[\[([^\]]+)\]\((https?:\/\/[^)]+)\)\]/);
+      var descriptionTail = tail
+        .replace(/\[!\[[^\]]*\]\([^)]+\)\]\([^)]+\)/g, "")
+        .replace(/\[\[[^\]]+\]\(https?:\/\/[^)]+\)\]/g, "")
+        .trim();
+      var descriptionMatch = descriptionTail.match(/^[-–]\s+(.+)$/);
       var description = descriptionMatch ? cleanDescription(descriptionMatch[1]) : "";
-      var crateMatch = tail.match(/\[\[([^\]]+)\]\]\((https?:\/\/[^)]+)\)/);
       var key = normalizeUrl(url);
       if (!name || !key || seen.has(key)) return;
       seen.add(key);
