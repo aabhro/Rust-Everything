@@ -222,9 +222,21 @@
       var anchor = createAnchor(module.label, "#" + module.id, "index-link");
       var icon = document.createElement("ui-icon");
       icon.setAttribute("name", icons[module.id] || "folder");
-      icon.setAttribute("size", "15");
+      icon.setAttribute("size", "17");
       icon.setAttribute("aria-hidden", "true");
-      anchor.prepend(icon);
+
+      var label = document.createElement("span");
+      label.className = "index-link-label";
+      label.textContent = module.label;
+
+      var count = document.createElement("span");
+      count.className = "index-link-count";
+      count.textContent = module.visibleCount.toLocaleString();
+      count.setAttribute("aria-hidden", "true");
+      anchor.setAttribute("aria-label", module.label + ", " + module.visibleCount.toLocaleString() +
+        (module.visibleCount === 1 ? " entry" : " entries"));
+
+      anchor.replaceChildren(icon, label, count);
       fragment.appendChild(anchor);
     });
     elements.index.appendChild(fragment);
