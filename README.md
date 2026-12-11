@@ -1,4 +1,9 @@
-# Rust Everything 🦀
+<p align="center">
+  <img src="assets/ferris.svg" alt="Ferris, the Rust crab mascot" width="168">
+</p>
+
+<h1 align="center">Rust Everything</h1>
+
 
 A modular, expandable catalogue of **Rust-built software, applications, customization tools, command-line utilities, developer tooling, libraries and frameworks**.
 
