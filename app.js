@@ -204,15 +204,24 @@
   }
 
   function decorateTreeButtons() {
-    if (!elements.tree) return;
-    elements.tree.querySelectorAll(".ui-tree-row[data-node-id]").forEach(function (row) {
-      var record = elements.tree.find(row.dataset.nodeId);
-      var button = row.querySelector(".ui-tree-select");
-      if (record && button) {
-        button.title = record.node.label;
-        button.setAttribute("aria-label", record.node.label);
+    if (elements.tree) {
+      elements.tree.querySelectorAll(".ui-tree-row[data-node-id]").forEach(function (row) {
+        var record = elements.tree.find(row.dataset.nodeId);
+        var button = row.querySelector(".ui-tree-select");
+        var toggle = row.querySelector(".ui-tree-toggle");
+        if (record && button) {
+          button.title = record.node.label;
+          button.setAttribute("aria-label", record.node.label);
+        }
+        if (toggle) toggle.title = toggle.getAttribute("aria-label") || "Toggle section";
+      });
+    }
+    if (elements.sidebar) {
+      var collapseButton = elements.sidebar.querySelector(".ui-side-foot .ui-side-link");
+      if (collapseButton) {
+        collapseButton.title = elements.sidebar.collapsed ? "Expand sidebar" : "Collapse sidebar";
       }
-    });
+    }
   }
 
   function renderTree(modules) {
@@ -300,6 +309,7 @@
     } else if (state.activeTreeId) {
       state.activeTreeId = null;
       elements.tree.value = [];
+      decorateTreeButtons();
     }
   }
 
@@ -841,6 +851,7 @@
       if (id) navigateTreeNode(id);
     });
     elements.tree.addEventListener("ui-expand", decorateTreeButtons);
+    elements.sidebar.addEventListener("ui-toggle", decorateTreeButtons);
     window.addEventListener("scroll", scheduleTreeActiveUpdate, { passive: true });
     window.addEventListener("resize", scheduleTreeActiveUpdate);
     window.addEventListener("hashchange", scheduleTreeActiveUpdate);
