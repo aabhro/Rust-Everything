@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#0a0a0a">
-  <meta name="description" content="A searchable, wiki-style directory of Rust-built applications, developer tools, libraries and resources.">
+  <meta name="description" content="A searchable, curated directory of Rust-built applications, developer tools, libraries and resources.">
   <title>Rust Everything | Rust Project Directory</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,7 +17,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <ui-sidebar id="catalog-sidebar" heading="Rust Everything" label="Directory navigation" width="264px" breakpoint="900">
+    <ui-sidebar id="catalog-sidebar" heading="Rust Everything" label="Directory navigation" width="248px" breakpoint="900">
       <ui-sidebar-item href="#all" icon="layout-dashboard" label="All sections" active></ui-sidebar-item>
       <ui-sidebar-item icon="folder" label="Applications" expanded>
         <ui-sidebar-item href="#desktop" icon="folder-open" label="Desktop, media & productivity"></ui-sidebar-item>
@@ -47,8 +47,11 @@
           </div>
         </div>
         <div class="topbar-actions">
+          <ui-button id="search-trigger" class="m-motion m-press search-trigger" variant="secondary" icon="search">
+            Search <span class="search-shortcut">⌘ / Ctrl ⇧ K</span>
+          </ui-button>
           <a class="topbar-link" href="https://github.com/aabhro/Rust-Everything" target="_blank" rel="noopener noreferrer">Repository <ui-icon name="external-link" size="13"></ui-icon></a>
-          <ui-button id="appearance-trigger" class="m-motion m-press" variant="secondary" icon="palette">Appearance</ui-button>
+          <ui-button id="appearance-trigger" class="m-motion m-press" variant="secondary" icon="palette" label="Appearance"></ui-button>
           <ui-button id="theme-trigger" class="m-motion m-press" variant="subtle" icon="moon" label="Switch to light theme"></ui-button>
         </div>
       </header>
@@ -57,11 +60,11 @@
         <section class="page-heading" aria-labelledby="page-title">
           <div class="heading-copy">
             <h1 id="page-title">Rust Everything</h1>
-            <p>A directory of Rust-built applications, customizations, developer tools, libraries and useful resources.</p>
+            <p>A readable index of Rust-built apps, desktop customizations, developer tools, libraries and useful resources.</p>
           </div>
           <div class="catalogue-total" aria-live="polite">
             <strong id="total-count">—</strong>
-            <span>indexed entries</span>
+            <span>catalogue entries</span>
           </div>
         </section>
 
@@ -73,15 +76,16 @@
           <nav id="directory-index-links" class="directory-index-links" aria-label="On this page"></nav>
         </section>
 
-        <section class="browser-controls" aria-label="Search and filter the directory">
-          <ui-search id="catalog-search" placeholder="Search the directory…" label="Search Rust projects"></ui-search>
-          <ui-select id="type-filter" label="Filter by type" value="all" placement="bottom-end">
+        <section class="browser-controls" aria-label="Directory filters">
+          <ui-select id="type-filter" label="Filter by type" value="all" placement="bottom-start">
             <ui-option value="all" selected>All types</ui-option>
             <ui-option value="Applications">Applications</ui-option>
             <ui-option value="Development tools">Development tools</ui-option>
             <ui-option value="Libraries">Libraries</ui-option>
             <ui-option value="Registries & resources">Registries & resources</ui-option>
           </ui-select>
+          <ui-button id="starred-filter" class="m-motion m-press starred-filter" variant="secondary" icon="star">Starred picks only</ui-button>
+          <p class="star-legend"><ui-icon name="star" size="12"></ui-icon> Featured projects and one recommended starting point per subsection.</p>
         </section>
 
         <div class="results-heading">
@@ -99,13 +103,13 @@
         <div id="directory-content" class="directory-content" hidden></div>
 
         <div id="empty-state" class="empty-state" hidden>
-          <ui-empty-state icon="search" title="No matching entries" description="Try another search term or change the selected section.">
-            <ui-button id="clear-search" class="m-motion m-press" variant="secondary">Clear search</ui-button>
+          <ui-empty-state icon="star" title="No starred entries in this view" description="Clear the starred-only filter to return to the full directory.">
+            <ui-button id="clear-starred" class="m-motion m-press" variant="secondary">Show all entries</ui-button>
           </ui-empty-state>
         </div>
 
         <div id="error-state" class="error-state" hidden>
-          <ui-empty-state icon="triangle-alert" title="The catalogue could not be loaded" description="Check your connection and retry. This directory reads directly from the Markdown modules in this repository.">
+          <ui-empty-state icon="triangle-alert" title="The catalogue could not be loaded" description="Check your connection and retry. This directory reads its entries and recommendation metadata from this repository.">
             <ui-button id="retry-button" class="m-motion m-press" variant="secondary">Retry loading</ui-button>
           </ui-empty-state>
         </div>
@@ -113,7 +117,7 @@
         <p id="source-warning" class="source-warning" role="status" hidden></p>
 
         <footer class="page-footer">
-          <span>Entries and descriptions are read from the repository's Markdown catalogue.</span>
+          <span>Directory data and editorial picks are versioned alongside the Markdown catalogue.</span>
           <div>
             <a href="catalog/README.md">Catalogue index</a>
             <a href="SOURCES.md">Sources & attribution</a>
@@ -123,6 +127,8 @@
       </div>
     </main>
   </div>
+
+  <ui-command-palette id="project-search" hotkey="mod+shift+k" placeholder="Search projects, sections and descriptions…"></ui-command-palette>
 
   <ui-drawer id="appearance-drawer" heading="Appearance" placement="right" size="sm">
     <div class="appearance-section">

@@ -12,19 +12,30 @@
   ];
 
   var STORAGE = { theme: "rust-everything-theme", accent: "rust-everything-accent" };
-  var state = { modules: [], entries: [], visibleCount: 0, module: null, type: "all", query: "", failures: [] };
+  var state = {
+    modules: [],
+    entries: [],
+    recommendationData: { featured: [], recommended: {} },
+    module: null,
+    type: "all",
+    starredOnly: false,
+    failures: [],
+    unregisterCommands: null
+  };
 
   var elements = {
     sidebar: document.getElementById("catalog-sidebar"),
     mobileNav: document.querySelector(".mobile-nav-button"),
-    search: document.getElementById("catalog-search"),
+    searchTrigger: document.getElementById("search-trigger"),
+    palette: document.getElementById("project-search"),
     typeFilter: document.getElementById("type-filter"),
+    starredFilter: document.getElementById("starred-filter"),
     index: document.getElementById("directory-index-links"),
     indexHint: document.getElementById("index-hint"),
     directory: document.getElementById("directory-content"),
     loading: document.getElementById("loading-state"),
     empty: document.getElementById("empty-state"),
-    clearSearch: document.getElementById("clear-search"),
+    clearStarred: document.getElementById("clear-starred"),
     error: document.getElementById("error-state"),
     retry: document.getElementById("retry-button"),
     total: document.getElementById("total-count"),
@@ -61,20 +72,26 @@
     var lines = String(markdown || "").split(/\r?\n/);
     var sections = [];
     var entries = [];
-    var currentSection = null;
+    var stack = [];
     var seen = new Set();
     var sectionIndex = 0;
 
     lines.forEach(function (line) {
       var heading = line.match(/^(#{2,4})\s+(.+?)\s*#*\s*$/);
       if (heading) {
-        currentSection = {
+        var level = heading[1].length;
+        while (stack.length && stack[stack.length - 1].level >= level) stack.pop();
+        var section = {
           id: module.id + "-section-" + (++sectionIndex),
           title: cleanDescription(heading[2]),
-          depth: heading[1].length,
-          entries: []
+          level: level,
+          depth: level - 2,
+          entries: [],
+          children: []
         };
-        sections.push(currentSection);
+        if (stack.length) stack[stack.length - 1].children.push(section);
+        else sections.push(section);
+        stack.push(section);
         return;
       }
 
@@ -95,14 +112,16 @@
       if (!name || !key || seen.has(key)) return;
       seen.add(key);
 
-      if (!currentSection) {
-        currentSection = {
+      if (!stack.length) {
+        stack.push({
           id: module.id + "-section-general",
           title: module.label,
-          depth: 2,
-          entries: []
-        };
-        sections.push(currentSection);
+          level: 2,
+          depth: 0,
+          entries: [],
+          children: []
+        });
+        sections.push(stack[0]);
       }
 
       var entry = {
@@ -111,17 +130,25 @@
         url: url,
         type: module.type,
         description: description,
-        section: currentSection.title,
-        sectionId: currentSection.id,
+        section: stack[stack.length - 1].title,
+        sectionId: stack[stack.length - 1].id,
         moduleId: module.id,
         crate: crateMatch ? cleanDescription(crateMatch[1]) : "",
-        crateUrl: crateMatch ? crateMatch[2] : ""
+        crateUrl: crateMatch ? crateMatch[2] : "",
+        featured: false,
+        recommended: false
       };
       entries.push(entry);
-      currentSection.entries.push(entry);
+      stack[stack.length - 1].entries.push(entry);
     });
 
-    sections = sections.filter(function (section) { return section.entries.length > 0; });
+    function prune(sectionList) {
+      return sectionList.filter(function (section) {
+        section.children = prune(section.children);
+        return section.entries.length > 0 || section.children.length > 0;
+      });
+    }
+    sections = prune(sections);
     return {
       id: module.id,
       label: module.label,
@@ -144,24 +171,25 @@
     return anchor;
   }
 
-  function matchesEntry(entry, query) {
+  function sectionHasVisibleEntries(section, query) {
+    if (section.entries.some(function (entry) { return isVisibleEntry(entry, query); })) return true;
+    return section.children.some(function (child) { return sectionHasVisibleEntries(child, query); });
+  }
+
+  function isStarred(entry) {
+    return entry.featured || entry.recommended;
+  }
+
+  function isVisibleEntry(entry, query) {
+    if (state.starredOnly && !isStarred(entry)) return false;
     if (!query) return true;
     return [entry.name, entry.type, entry.description, entry.section, entry.moduleId]
       .join(" ").toLowerCase().includes(query);
   }
 
-  function getVisibleModules() {
-    var query = state.query.trim().toLowerCase();
-    return state.modules.filter(function (module) {
-      if (state.module && module.id !== state.module) return false;
-      if (state.type !== "all" && module.type !== state.type) return false;
-      var count = 0;
-      module.sections.forEach(function (section) {
-        count += section.entries.filter(function (entry) { return matchesEntry(entry, query); }).length;
-      });
-      module.visibleCount = count;
-      return count > 0;
-    });
+  function countVisibleEntries(section, query) {
+    var own = section.entries.filter(function (entry) { return isVisibleEntry(entry, query); }).length;
+    return own + section.children.reduce(function (sum, child) { return sum + countVisibleEntries(child, query); }, 0);
   }
 
   function setActiveNavigation() {
@@ -171,27 +199,58 @@
     });
   }
 
+  function scrollToElement(id) {
+    var target = document.getElementById(id);
+    if (!target) return;
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  }
+
   function renderIndex(modules) {
     elements.index.replaceChildren();
     var fragment = document.createDocumentFragment();
     modules.forEach(function (module) {
+      var count = module.visibleCount;
       var anchor = createAnchor(module.label, "#" + module.id, "index-link");
-      var count = document.createElement("span");
-      count.className = "index-link-count";
-      count.textContent = module.visibleCount.toLocaleString();
-      anchor.appendChild(count);
+      var total = document.createElement("span");
+      total.className = "index-link-count";
+      total.textContent = count.toLocaleString();
+      anchor.appendChild(total);
       fragment.appendChild(anchor);
     });
     elements.index.appendChild(fragment);
-    elements.indexHint.textContent = state.query
-      ? "Sections containing matching entries"
+    elements.indexHint.textContent = state.starredOnly
+      ? "Jump to a module with featured or recommended entries"
       : "Jump to a catalogue module";
+  }
+
+  function appendStarMark(item, entry) {
+    if (!isStarred(entry)) return;
+    var marker = document.createElement("span");
+    marker.className = "entry-star";
+    marker.setAttribute("aria-label", entry.featured && entry.recommended
+      ? "Featured and recommended"
+      : entry.featured ? "Featured project" : "Recommended project");
+    var star = document.createElement("ui-icon");
+    star.setAttribute("name", "star");
+    star.setAttribute("size", "13");
+    star.setAttribute("label", "Starred recommendation");
+    var label = document.createElement("span");
+    label.className = "entry-star-label";
+    label.textContent = entry.featured && entry.recommended
+      ? "Featured · Recommended"
+      : entry.featured ? "Featured" : "Recommended";
+    marker.append(star, label);
+    item.appendChild(marker);
   }
 
   function appendEntry(list, entry) {
     var item = document.createElement("li");
     item.className = "directory-entry";
-    item.appendChild(createAnchor(entry.name, entry.url, "", true));
+    if (isStarred(entry)) item.classList.add("is-starred");
+
+    appendStarMark(item, entry);
+    item.appendChild(createAnchor(entry.name, entry.url, "project-link", true));
 
     if (entry.description) {
       var separator = document.createElement("span");
@@ -209,69 +268,101 @@
     list.appendChild(item);
   }
 
+  function renderSectionTree(sections, query, module, fragments) {
+    var output = document.createDocumentFragment();
+    sections.forEach(function (section) {
+      if (!sectionHasVisibleEntries(section, query)) return;
+
+      var block = document.createElement("section");
+      block.className = "directory-section depth-" + Math.min(section.depth, 2);
+      block.id = section.id;
+
+      var level = Math.min(5, section.level + 1);
+      var heading = document.createElement("h" + level);
+      heading.textContent = section.title;
+      block.appendChild(heading);
+
+      var visibleEntries = section.entries.filter(function (entry) { return isVisibleEntry(entry, query); });
+      if (visibleEntries.length) {
+        var list = document.createElement("ul");
+        list.className = "directory-list";
+        visibleEntries.forEach(function (entry) { appendEntry(list, entry); });
+        block.appendChild(list);
+      }
+
+      if (section.children.length) {
+        var children = renderSectionTree(section.children, query, module, fragments);
+        var inner = document.createElement("div");
+        inner.className = "directory-section-inner";
+        inner.appendChild(children);
+        block.appendChild(inner);
+      }
+
+      var total = countVisibleEntries(section, query);
+      fragments.subsections.push({ id: section.id, title: section.title, count: total, depth: section.depth });
+      output.appendChild(block);
+    });
+    return output;
+  }
+
   function renderModule(module, query) {
     var root = document.createElement("section");
     root.className = "directory-module";
     root.id = module.id;
+
+    var visibleCount = countVisibleEntries(
+      { entries: [], children: module.sections },
+      query
+    );
+    module.visibleCount = visibleCount;
 
     var header = document.createElement("div");
     header.className = "module-heading";
     var title = document.createElement("h2");
     title.textContent = module.label;
     var count = document.createElement("span");
-    count.textContent = module.visibleCount.toLocaleString() + " entries";
+    count.textContent = visibleCount.toLocaleString() + " entries";
     header.append(title, count);
     root.appendChild(header);
 
-    var visibleSections = module.sections.map(function (section) {
-      return {
-        source: section,
-        entries: section.entries.filter(function (entry) { return matchesEntry(entry, query); })
-      };
-    }).filter(function (section) { return section.entries.length > 0; });
+    var fragments = { subsections: [] };
+    var body = renderSectionTree(module.sections, query, module, fragments);
+    root.appendChild(body);
 
-    if (visibleSections.length > 1) {
-      var subindex = document.createElement("nav");
-      subindex.className = "module-subindex";
-      subindex.setAttribute("aria-label", "Sections in " + module.label);
-      visibleSections.forEach(function (section) {
-        subindex.appendChild(createAnchor(section.source.title, "#" + section.source.id));
+    if (fragments.subsections.length > 1) {
+      var nav = document.createElement("nav");
+      nav.className = "module-subindex";
+      nav.setAttribute("aria-label", "Subsections in " + module.label);
+      fragments.subsections.forEach(function (section) {
+        var link = createAnchor(section.title, "#" + section.id);
+        link.appendChild(document.createTextNode(" (" + section.count.toLocaleString() + ")"));
+        if (section.depth > 0) link.style.marginLeft = (section.depth * 9) + "px";
+        nav.appendChild(link);
       });
-      root.appendChild(subindex);
+      root.insertBefore(nav, body);
     }
 
-    var groups = document.createElement("div");
-    groups.className = "directory-groups";
-
-    visibleSections.forEach(function (section) {
-      var block = document.createElement("section");
-      block.className = "directory-block";
-      block.id = section.source.id;
-      var level = Math.min(5, Math.max(3, section.source.depth + 1));
-      var heading = document.createElement("h" + level);
-      heading.textContent = section.source.title;
-      block.appendChild(heading);
-
-      var list = document.createElement("ul");
-      list.className = "directory-list";
-      section.entries.forEach(function (entry) { appendEntry(list, entry); });
-      block.appendChild(list);
-      groups.appendChild(block);
-    });
-
-    root.appendChild(groups);
     return root;
   }
 
+  function getVisibleModules() {
+    var query = "";
+    return state.modules.filter(function (module) {
+      if (state.module && module.id !== state.module) return false;
+      if (state.type !== "all" && module.type !== state.type) return false;
+      module.visibleCount = countVisibleEntries({ entries: [], children: module.sections }, query);
+      return module.visibleCount > 0;
+    });
+  }
+
   function renderDirectory() {
-    var query = state.query.trim().toLowerCase();
     var modules = getVisibleModules();
     var visibleCount = modules.reduce(function (sum, module) { return sum + module.visibleCount; }, 0);
-    state.visibleCount = visibleCount;
-
     elements.total.textContent = state.entries.length.toLocaleString();
     elements.resultCount.textContent = visibleCount.toLocaleString() + (visibleCount === 1 ? " entry" : " entries");
     elements.directory.replaceChildren();
+
+    var query = "";
     renderIndex(modules);
 
     if (!visibleCount) {
@@ -287,18 +378,127 @@
 
     var selectedModule = MODULES.find(function (module) { return module.id === state.module; });
     var heading = selectedModule ? selectedModule.label : (state.type === "all" ? "Directory" : state.type);
-    elements.resultsTitle.textContent = query ? "Search results" : heading;
+    elements.resultsTitle.textContent = state.starredOnly ? "Featured & recommended" : heading;
     elements.breadcrumb.textContent = heading;
-    if (query) {
-      elements.resultsDescription.textContent = "Matches for “" + state.query.trim() + "” across the catalogue.";
-    } else if (selectedModule) {
-      elements.resultsDescription.textContent = "Browse categories and projects in this module.";
-    } else if (state.type !== "all") {
-      elements.resultsDescription.textContent = "Browse " + state.type.toLowerCase() + " by category.";
-    } else {
-      elements.resultsDescription.textContent = "Browse all seven catalogue modules, grouped by their original Markdown headings.";
-    }
+    elements.resultsDescription.textContent = state.starredOnly
+      ? "Curated starting points from the repository's Windows-first highlights and each subsection."
+      : selectedModule
+        ? "Browse this module's topics and projects in one continuous list."
+        : state.type !== "all"
+          ? "Browse the selected type through its original nested headings."
+          : "Browse all seven modules in their original heading order.";
+    elements.starredFilter.classList.toggle("is-active", state.starredOnly);
+    elements.starredFilter.setAttribute("aria-pressed", String(state.starredOnly));
     setActiveNavigation();
+  }
+
+  function applyRecommendations(data) {
+    state.recommendationData = data || { featured: [], recommended: {} };
+    var featured = new Set((state.recommendationData.featured || []).map(normalizeUrl));
+    state.modules.forEach(function (module) {
+      var map = state.recommendationData.recommended && state.recommendationData.recommended[module.id]
+        ? state.recommendationData.recommended[module.id]
+        : {};
+      module.entries.forEach(function (entry) {
+        entry.featured = featured.has(normalizeUrl(entry.url));
+        entry.recommended = Object.keys(map).some(function (sectionTitle) {
+          return sectionTitle.toLowerCase() === entry.section.toLowerCase() &&
+            normalizeUrl(map[sectionTitle]) === normalizeUrl(entry.url);
+        });
+      });
+    });
+  }
+
+  function buildCommands() {
+    if (state.unregisterCommands) state.unregisterCommands();
+    var commands = [{
+      id: "navigate-all",
+      label: "Browse all sections",
+      group: "Navigate",
+      description: "Show the full Rust Everything directory",
+      icon: "layout-dashboard",
+      keywords: ["home", "catalogue", "all projects"],
+      onSelect: function () {
+        state.module = null;
+        state.type = "all";
+        state.starredOnly = false;
+        elements.typeFilter.value = "all";
+        renderDirectory();
+        scrollToElement("main-content");
+      }
+    }, {
+      id: "navigate-starred",
+      label: "Show featured and recommended projects",
+      group: "Navigate",
+      description: "Filter the directory to star-marked picks",
+      icon: "star",
+      keywords: ["star", "featured", "recommended", "best"],
+      onSelect: function () {
+        state.module = null;
+        state.type = "all";
+        state.starredOnly = true;
+        elements.typeFilter.value = "all";
+        renderDirectory();
+        scrollToElement("results-title");
+      }
+    }];
+
+    state.modules.forEach(function (module) {
+      commands.push({
+        id: "module-" + module.id,
+        label: module.label,
+        group: "Sections",
+        description: module.entries.length.toLocaleString() + " entries",
+        icon: "folder",
+        keywords: [module.type, "category", "module"],
+        onSelect: function () {
+          state.module = module.id;
+          state.type = "all";
+          state.starredOnly = false;
+          elements.typeFilter.value = "all";
+          renderDirectory();
+          scrollToElement(module.id);
+        }
+      });
+
+      function addSectionCommands(sections) {
+        sections.forEach(function (section) {
+          commands.push({
+            id: "section-" + section.id,
+            label: section.title,
+            group: module.label + " / Subsections",
+            description: module.label,
+            icon: "book-open",
+            keywords: [module.type, module.label, "topic"],
+            onSelect: function () {
+              state.module = module.id;
+              state.type = "all";
+              state.starredOnly = false;
+              elements.typeFilter.value = "all";
+              renderDirectory();
+              scrollToElement(section.id);
+            }
+          });
+          addSectionCommands(section.children);
+        });
+      }
+      addSectionCommands(module.sections);
+
+      module.entries.forEach(function (entry) {
+        commands.push({
+          id: "project-" + entry.id,
+          label: entry.name,
+          group: module.label + " / " + entry.section,
+          description: entry.description || entry.section,
+          icon: isStarred(entry) ? "star" : "external-link",
+          keywords: [entry.section, module.label, entry.type, entry.crate || ""],
+          href: entry.url,
+          target: "_blank"
+        });
+      });
+    });
+
+    state.unregisterCommands = elements.palette.register(commands);
   }
 
   async function loadCatalogue() {
@@ -309,32 +509,47 @@
     elements.warning.hidden = true;
     elements.resultCount.textContent = "Loading";
 
-    var loaded = await Promise.allSettled(MODULES.map(async function (module) {
+    var results = await Promise.allSettled(MODULES.map(async function (module) {
       var response = await fetch(module.file, { cache: "no-cache" });
       if (!response.ok) throw new Error(module.file + " returned HTTP " + response.status);
       return parseModule(await response.text(), module);
     }));
+    var recommendationResult = await fetch("catalog/recommendations.json", { cache: "no-cache" })
+      .then(function (response) {
+        if (!response.ok) throw new Error("catalog/recommendations.json returned HTTP " + response.status);
+        return response.json();
+      }).catch(function (error) { return { error: error }; });
 
     var modules = [];
     var failures = [];
-    var seenGlobal = new Set();
-    loaded.forEach(function (result, index) {
-      if (result.status === "fulfilled") {
-        var module = result.value;
-        module.sections.forEach(function (section) {
-          section.entries = section.entries.filter(function (entry) {
+    var seen = new Set();
+    results.forEach(function (result, index) {
+      if (result.status !== "fulfilled") {
+        failures.push(MODULES[index].file + ": " + (result.reason && result.reason.message ? result.reason.message : "request failed"));
+        return;
+      }
+      var module = result.value;
+      module.sections.forEach(function (section) {
+        function pruneDuplicates(sectionNode) {
+          sectionNode.entries = sectionNode.entries.filter(function (entry) {
             var key = normalizeUrl(entry.url);
-            if (seenGlobal.has(key)) return false;
-            seenGlobal.add(key);
+            if (seen.has(key)) return false;
+            seen.add(key);
             return true;
           });
+          sectionNode.children.forEach(pruneDuplicates);
+        }
+        pruneDuplicates(section);
+      });
+      module.entries = [];
+      function collect(sections) {
+        sections.forEach(function (section) {
+          module.entries.push.apply(module.entries, section.entries);
+          collect(section.children);
         });
-        module.sections = module.sections.filter(function (section) { return section.entries.length > 0; });
-        module.entries = module.sections.reduce(function (all, section) { return all.concat(section.entries); }, []);
-        modules.push(module);
-      } else {
-        failures.push(MODULES[index].file + ": " + (result.reason && result.reason.message ? result.reason.message : "request failed"));
       }
+      collect(module.sections);
+      modules.push(module);
     });
 
     var entries = modules.reduce(function (all, module) { return all.concat(module.entries); }, []);
@@ -351,20 +566,25 @@
     state.modules = modules;
     state.entries = entries;
     state.failures = failures;
+    if (recommendationResult.error) {
+      failures.push("Recommendation metadata: " + recommendationResult.error.message);
+    } else {
+      applyRecommendations(recommendationResult);
+    }
+
     elements.loading.hidden = true;
+    buildCommands();
     renderDirectory();
 
     if (failures.length) {
       elements.warning.hidden = false;
-      elements.warning.textContent = "Loaded " + entries.length.toLocaleString() + " entries. " + failures.length + " module(s) could not be read: " + failures.join("; ");
+      elements.warning.textContent = "Loaded " + entries.length.toLocaleString() + " entries. Some optional catalogue data could not be loaded: " + failures.join("; ");
     } else {
       elements.warning.hidden = true;
     }
   }
 
-  function validHex(value) {
-    return /^#[0-9a-f]{6}$/i.test(String(value || ""));
-  }
+  function validHex(value) { return /^#[0-9a-f]{6}$/i.test(String(value || "")); }
 
   function setAccent(value, persist) {
     if (!validHex(value)) return;
@@ -372,7 +592,6 @@
     document.documentElement.style.setProperty("--ui-accent", value);
     document.documentElement.style.setProperty("--ui-accent-soft", "color-mix(in srgb, " + value + " 14%, transparent)");
     document.documentElement.style.setProperty("--ui-focus", "color-mix(in srgb, " + value + " 42%, transparent)");
-
     var hex = value.slice(1);
     var channels = [0, 2, 4].map(function (index) {
       var component = parseInt(hex.slice(index, index + 2), 16) / 255;
@@ -382,7 +601,6 @@
     var blackContrast = (luminance + 0.05) / 0.05;
     var whiteContrast = 1.05 / (luminance + 0.05);
     document.documentElement.style.setProperty("--ui-accent-contrast", blackContrast >= whiteContrast ? "#0a0a0a" : "#fafafa");
-
     if (persist) {
       try { localStorage.setItem(STORAGE.accent, value); } catch (error) { /* Storage may be unavailable. */ }
     }
@@ -406,13 +624,18 @@
 
   function bindEvents() {
     elements.mobileNav.addEventListener("click", function () { elements.sidebar.openMobile(); });
-    elements.search.addEventListener("ui-input", function (event) {
-      state.query = event.detail && event.detail.value != null ? event.detail.value : "";
-      renderDirectory();
-    });
+    elements.searchTrigger.addEventListener("click", function () { elements.palette.open(); });
     elements.typeFilter.addEventListener("ui-change", function (event) {
       state.type = event.detail && event.detail.value ? event.detail.value : "all";
       state.module = null;
+      renderDirectory();
+    });
+    elements.starredFilter.addEventListener("click", function () {
+      state.starredOnly = !state.starredOnly;
+      renderDirectory();
+    });
+    elements.clearStarred.addEventListener("click", function () {
+      state.starredOnly = false;
       renderDirectory();
     });
     elements.sidebar.addEventListener("ui-select", function (event) {
@@ -421,18 +644,14 @@
       event.preventDefault();
       state.module = href === "#all" ? null : href.slice(1);
       state.type = "all";
+      state.starredOnly = false;
       elements.typeFilter.value = "all";
       renderDirectory();
-    });
-    elements.clearSearch.addEventListener("click", function () {
-      state.query = "";
-      elements.search.value = "";
-      renderDirectory();
+      if (state.module) scrollToElement(state.module);
     });
     elements.retry.addEventListener("click", loadCatalogue);
     elements.appearanceTrigger.addEventListener("click", function () { elements.drawer.show(); });
     elements.appearanceClose.addEventListener("click", function () { elements.drawer.close("done"); });
-
     elements.themeTrigger.addEventListener("click", function () {
       var current = document.documentElement.getAttribute("data-ui-theme") || "dark";
       setTheme(current === "light" ? "dark" : "light", true);
@@ -451,10 +670,8 @@
       elements.themeSelect.value = "dark";
     });
     window.addEventListener("keydown", function (event) {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        var input = elements.search.querySelector("input");
-        if (input) input.focus();
+      if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === "k") {
+        elements.palette.open();
       }
     });
   }
