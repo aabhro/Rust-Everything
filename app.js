@@ -219,7 +219,11 @@
     if (elements.sidebar) {
       var collapseButton = elements.sidebar.querySelector(".ui-side-foot .ui-side-link");
       if (collapseButton) {
-        collapseButton.title = elements.sidebar.collapsed ? "Expand sidebar" : "Collapse sidebar";
+        var action = elements.sidebar.mobile
+          ? (elements.sidebar.hasAttribute("open") ? "Close navigation" : "Open navigation")
+          : (elements.sidebar.collapsed ? "Expand sidebar" : "Collapse sidebar");
+        collapseButton.title = action;
+        collapseButton.setAttribute("aria-label", action);
       }
     }
   }
