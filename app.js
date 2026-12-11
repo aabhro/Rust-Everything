@@ -11,7 +11,7 @@
     { id: "resources", label: "Registries & resources", type: "Registries & resources", file: "catalog/07-registries-resources-and-windows-additions.md" }
   ];
 
-  var STORAGE = { theme: "rust-everything-theme", accent: "rust-everything-accent" };
+  var STORAGE = { theme: "rust-everything-theme", accent: "rust-everything-accent", guide: "rust-everything-guide-seen" };
   var state = {
     modules: [],
     entries: [],
@@ -20,6 +20,8 @@
     type: "all",
     starredOnly: false,
     failures: [],
+    exploreRequested: false,
+    guideQueued: false,
     unregisterCommands: null
   };
 
@@ -27,6 +29,9 @@
     sidebar: document.getElementById("catalog-sidebar"),
     mobileNav: document.querySelector(".mobile-nav-button"),
     searchTrigger: document.getElementById("search-trigger"),
+    guideTrigger: document.getElementById("guide-trigger"),
+    exploreList: document.getElementById("explore-list"),
+    tour: document.getElementById("first-visit-guide"),
     palette: document.getElementById("project-search"),
     typeFilter: document.getElementById("type-filter"),
     starredFilter: document.getElementById("starred-filter"),
@@ -335,7 +340,7 @@
       fragments.subsections.forEach(function (section) {
         var link = createAnchor(section.title, "#" + section.id);
         link.appendChild(document.createTextNode(" (" + section.count.toLocaleString() + ")"));
-        if (section.depth > 0) link.style.marginLeft = (section.depth * 9) + "px";
+        if (section.depth > 0) link.style.marginLeft = (section.depth * 14) + "px";
         nav.appendChild(link);
       });
       root.appendChild(nav);
@@ -582,6 +587,60 @@
     } else {
       elements.warning.hidden = true;
     }
+    maybeStartFirstVisitGuide();
+  }
+
+  function configureGuide() {
+    elements.tour.steps = [
+      {
+        selector: "#directory-index-links",
+        title: "Jump between sections",
+        description: "Use these links to move through the catalogue modules and their subsections."
+      },
+      {
+        selector: "#search-trigger",
+        title: "Search the catalogue",
+        description: "Search projects, sections and descriptions. Press Ctrl + Shift + K on Windows or Command + Shift + K on macOS to open search from anywhere."
+      },
+      {
+        selector: "#type-filter",
+        title: "Filter by type",
+        description: "Narrow the list to applications, development tools, libraries, or resources."
+      },
+      {
+        selector: "#starred-filter",
+        title: "Find recommended projects",
+        description: "Show only the featured projects and recommended starting points."
+      },
+      {
+        selector: "#appearance-trigger",
+        title: "Adjust the appearance",
+        description: "Choose a light or dark theme and customize the accent colour."
+      }
+    ];
+  }
+
+  function guideWasSeen() {
+    try { return localStorage.getItem(STORAGE.guide) === "1"; }
+    catch (error) { return false; }
+  }
+
+  function startGuide() {
+    if (!state.modules.length) return false;
+    var started = elements.tour.start();
+    if (started) {
+      try { localStorage.setItem(STORAGE.guide, "1"); } catch (error) { /* Storage may be unavailable. */ }
+    }
+    return started;
+  }
+
+  function maybeStartFirstVisitGuide() {
+    if (!state.exploreRequested || !state.modules.length || guideWasSeen() || state.guideQueued) return;
+    state.guideQueued = true;
+    window.setTimeout(function () {
+      state.guideQueued = false;
+      if (state.exploreRequested && !guideWasSeen()) startGuide();
+    }, 520);
   }
 
   function validHex(value) { return /^#[0-9a-f]{6}$/i.test(String(value || "")); }
@@ -625,6 +684,14 @@
   function bindEvents() {
     elements.mobileNav.addEventListener("click", function () { elements.sidebar.openMobile(); });
     elements.searchTrigger.addEventListener("click", function () { elements.palette.open(); });
+    elements.exploreList.addEventListener("click", function () {
+      state.exploreRequested = true;
+      scrollToElement("catalogue-start");
+      var start = document.getElementById("catalogue-start");
+      if (start) start.focus({ preventScroll: true });
+      maybeStartFirstVisitGuide();
+    });
+    elements.guideTrigger.addEventListener("click", startGuide);
     elements.typeFilter.addEventListener("ui-change", function (event) {
       state.type = event.detail && event.detail.value ? event.detail.value : "all";
       state.module = null;
@@ -685,6 +752,7 @@
   }
 
   function start() {
+    configureGuide();
     bindEvents();
     restorePreferences();
     loadCatalogue().catch(function (error) {
