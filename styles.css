@@ -119,6 +119,17 @@ ui-sidebar { flex: 0 0 var(--ui-sidebar-width); border-right: 1px solid var(--ap
   line-height: 1.5;
   white-space: nowrap;
 }
+.hero {
+  min-height: calc(100svh - 62px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 27px;
+  padding: 34px var(--page-gutter) 44px;
+}
+.hero-mascot { display: block; width: clamp(230px, 28vw, 350px); max-width: min(76vw, 350px); height: auto; object-fit: contain; }
+.hero-cta { margin-top: 2px; }
 .page-content { width: min(1160px, 100%); margin: 0 auto; padding: 34px var(--page-gutter) 48px; }
 .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 26px; }
 .heading-copy { min-width: 0; }
@@ -165,8 +176,9 @@ h1 { margin: 0; color: var(--app-text); font-size: clamp(34px, 4vw, 44px); font-
 
 .directory-section { min-width: 0; padding: 21px 0 20px; border-bottom: 1px solid var(--app-border-soft); scroll-margin-top: 84px; }
 .directory-section:last-child { border-bottom: 0; }
-.directory-section.depth-1 { padding-left: 22px; border-left: 1px solid var(--app-border); }
-.directory-section.depth-2 { padding-left: 20px; border-left: 1px solid var(--app-border-soft); }
+.directory-section.depth-1 { margin-left: 14px; padding-left: 26px; border-left: 1px solid var(--app-border); }
+.directory-section.depth-2 { margin-left: 20px; padding-left: 23px; border-left: 1px solid var(--app-border-soft); }
+.directory-section.depth-2 h5 { color: var(--app-secondary); font-weight: 550; }
 .directory-section h3, .directory-section h4, .directory-section h5 {
   margin: 0 0 12px;
   color: var(--app-text);
@@ -179,7 +191,7 @@ h1 { margin: 0; color: var(--app-text); font-size: clamp(34px, 4vw, 44px); font-
 .directory-section h4 { font-size: 18px; }
 .directory-section h5 { font-size: 16px; }
 .directory-section-inner { min-width: 0; }
-.directory-list { display: grid; gap: 10px; margin: 0; padding: 0 0 0 23px; }
+.directory-list { display: grid; gap: 12px; margin: 0; padding: 0 0 0 27px; }
 .directory-entry { padding-left: 2px; color: var(--app-secondary); font-size: 15px; line-height: 1.8; overflow-wrap: anywhere; }
 .directory-entry::marker { color: var(--app-muted); font-size: .8em; }
 .directory-entry a.project-link { color: var(--app-text); font-weight: 550; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--app-accent) 60%, transparent); text-decoration-thickness: 1px; text-underline-offset: 4px; }
@@ -233,7 +245,8 @@ h1 { margin: 0; color: var(--app-text); font-size: clamp(34px, 4vw, 44px); font-
   .topbar { min-height: 58px; padding-inline: 16px; }
   .topbar-leading { gap: 8px; }
   .page-content { padding: 28px 24px 36px; }
-  .directory-section.depth-1, .directory-section.depth-2 { padding-left: 16px; }
+  .hero { min-height: calc(100svh - 58px); }
+  .directory-section.depth-1, .directory-section.depth-2 { padding-left: 18px; }
 }
 @media (max-width: 680px) {
   .topbar { gap: 8px; }
@@ -241,6 +254,8 @@ h1 { margin: 0; color: var(--app-text); font-size: clamp(34px, 4vw, 44px); font-
   .topbar-link { display: none; }
   .search-shortcut { display: none; }
   .page-content { padding: 24px 17px 30px; }
+  .hero { gap: 23px; padding: 24px 17px 32px; }
+  .hero-mascot { width: clamp(190px, 54vw, 250px); }
   .page-heading { align-items: flex-start; flex-direction: column; gap: 12px; padding-bottom: 20px; }
   .catalogue-total { justify-items: start; }
   .browser-controls { grid-template-columns: 1fr auto; gap: 9px; }
@@ -249,7 +264,9 @@ h1 { margin: 0; color: var(--app-text); font-size: clamp(34px, 4vw, 44px); font-
   .module-heading h2 { font-size: 25px; }
   .directory-section h3 { font-size: 19px; }
   .directory-section h4 { font-size: 17px; }
-  .directory-list { padding-left: 20px; gap: 12px; }
+  .directory-section.depth-1 { margin-left: 8px; }
+  .directory-section.depth-2 { margin-left: 12px; }
+  .directory-list { padding-left: 21px; gap: 12px; }
   .directory-entry { font-size: 15px; }
   .entry-star { display: inline-flex; margin-right: 6px; }
   .page-footer { flex-direction: column; margin-top: 35px; }
