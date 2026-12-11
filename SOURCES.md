@@ -1,0 +1,29 @@
+# Sources and attribution
+
+## Initial catalogue seed
+
+The initial large-scale catalogue expansion was adapted from:
+
+- **Project:** [rust-unofficial/awesome-rust](https://github.com/rust-unofficial/awesome-rust)
+- **Source file:** [README.md](https://github.com/rust-unofficial/awesome-rust/blob/main/README.md)
+- **Source data license:** [CC0 1.0 Universal](https://github.com/rust-unofficial/awesome-rust/blob/main/LICENSE.txt)
+- **Snapshot date:** 2026-12-11
+- **Source file blob:** `aba3e117feb18e4a3df3c1b90466ef50307c58a5`
+
+The source list was split into focused files, and duplicate primary project links were removed during import. Descriptions and project links from the upstream list may be updated independently by their maintainers.
+
+## Additional entries
+
+The Windows-focused additions in the catalogue were checked against their repository documentation on the snapshot date:
+
+- [Sigma File Manager](https://github.com/aleksey-hoffman/sigma-file-manager)
+- [LibreGet](https://github.com/OpenSelena/libreget)
+- [rqbit](https://github.com/ikatson/rqbit)
+
+## Important notes
+
+- This repository is a discovery index, not a distribution channel.
+- Each project retains its own source code, name, trademarks, release process and license.
+- Inclusion is not an endorsement, security audit or guarantee of maintenance.
+- Platform support, feature sets and repository status can change. Always consult the upstream project before installing or depending on it.
+- If a source list's licensing or attribution terms change, review this file before importing further material.
