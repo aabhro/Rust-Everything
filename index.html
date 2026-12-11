@@ -88,7 +88,7 @@
 
         <div id="error-state" class="error-state" hidden>
           <ui-empty-state icon="triangle-alert" title="The catalogue could not be loaded" description="Check your connection and retry. The browser reads its data from the Markdown modules in this repository.">
-            <ui-button id="retry-button" variant="secondary" icon="refresh-cw">Retry loading</ui-button>
+            <ui-button id="retry-button" variant="secondary" >Retry loading</ui-button>
           </ui-empty-state>
         </div>
 
@@ -127,6 +127,7 @@
         <ui-color-picker id="accent-picker" label="Choose accent color" value="#C56A3C" presets="#C56A3C,#B58BBF,#8AA1BD,#A4B89C,#D7B477,#D4D4D4"></ui-color-picker>
       </div>
       <p class="appearance-note">Appearance preferences are stored locally in this browser.</p>
+      <ui-button id="reset-appearance" variant="subtle">Reset to defaults</ui-button>
     </div>
     <div slot="footer">
       <ui-button id="appearance-close" variant="secondary">Done</ui-button>

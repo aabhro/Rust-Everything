@@ -118,7 +118,7 @@
       crate.href = row.crateUrl;
       crate.target = "_blank";
       crate.rel = "noopener noreferrer";
-      crate.textContent = row.crate ? "crates.io · " + row.crate : "crates.io";
+      crate.textContent = row.crate ? "Crate: " + row.crate : "crates.io";
       wrap.appendChild(crate);
     }
     return wrap;
@@ -213,9 +213,17 @@
 
     var entries = [];
     var failures = [];
+    var seenGlobal = new Set();
     loaded.forEach(function (result, index) {
-      if (result.status === "fulfilled") entries = entries.concat(result.value);
-      else failures.push(MODULES[index].file + ": " + (result.reason && result.reason.message ? result.reason.message : "request failed"));
+      if (result.status === "fulfilled") {
+        result.value.forEach(function (entry) {
+          var key = normalizeUrl(entry.url);
+          if (!seenGlobal.has(key)) {
+            seenGlobal.add(key);
+            entries.push(entry);
+          }
+        });
+      } else failures.push(MODULES[index].file + ": " + (result.reason && result.reason.message ? result.reason.message : "request failed"));
     });
 
     if (!entries.length) {
@@ -252,6 +260,15 @@
     document.documentElement.style.setProperty("--ui-accent", value);
     document.documentElement.style.setProperty("--ui-accent-soft", "color-mix(in srgb, " + value + " 14%, transparent)");
     document.documentElement.style.setProperty("--ui-focus", "color-mix(in srgb, " + value + " 42%, transparent)");
+    var hex = value.slice(1);
+    var channels = [0, 2, 4].map(function (index) {
+      var component = parseInt(hex.slice(index, index + 2), 16) / 255;
+      return component <= 0.04045 ? component / 12.92 : Math.pow((component + 0.055) / 1.055, 2.4);
+    });
+    var luminance = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+    var blackContrast = (luminance + 0.05) / 0.05;
+    var whiteContrast = 1.05 / (luminance + 0.05);
+    document.documentElement.style.setProperty("--ui-accent-contrast", blackContrast >= whiteContrast ? "#0a0a0a" : "#fafafa");
     if (persist) {
       try { localStorage.setItem(STORAGE.accent, value); } catch (error) { /* Storage may be unavailable. */ }
     }
@@ -301,6 +318,12 @@
     elements.retry.addEventListener("click", loadCatalogue);
     elements.appearanceTrigger.addEventListener("click", function () { elements.drawer.show(); });
     elements.appearanceClose.addEventListener("click", function () { elements.drawer.close("done"); });
+    document.getElementById("reset-appearance").addEventListener("click", function () {
+      setTheme("dark", true);
+      setAccent("#C56A3C", true);
+      elements.accentPicker.value = "#C56A3C";
+      elements.themeSelect.value = "dark";
+    });
 
     elements.themeTrigger.addEventListener("click", function () {
       var current = document.documentElement.getAttribute("data-ui-theme") || "dark";
