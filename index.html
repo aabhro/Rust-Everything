@@ -53,7 +53,6 @@
           <ui-button id="guide-trigger" class="m-motion m-press guide-trigger" variant="subtle" icon="circle-help" label="Getting started guide"></ui-button>
           <ui-button id="search-trigger" class="m-motion m-press search-trigger" variant="secondary" icon="search" label="Search the catalogue"></ui-button>
           <ui-button id="appearance-trigger" class="m-motion m-press" variant="secondary" icon="palette" label="Appearance"></ui-button>
-          <ui-button id="theme-trigger" class="m-motion m-press" variant="subtle" icon="moon" label="Switch to light theme"></ui-button>
         </div>
       </header>
 
@@ -97,13 +96,13 @@
         <div id="directory-content" class="directory-content" hidden></div>
 
         <div id="empty-state" class="empty-state" hidden>
-          <ui-empty-state icon="star" title="No starred entries in this view" description="Clear the starred-only filter to return to the full directory.">
+          <ui-empty-state icon="star" title="No starred entries in this view" description="Clear the filter to see all entries.">
             <ui-button id="clear-starred" class="m-motion m-press" variant="secondary">Show all entries</ui-button>
           </ui-empty-state>
         </div>
 
         <div id="error-state" class="error-state" hidden>
-          <ui-empty-state icon="triangle-alert" title="The catalogue could not be loaded" description="Check your connection and retry. This directory reads its entries and recommendation metadata from this repository.">
+          <ui-empty-state icon="triangle-alert" title="The catalogue could not be loaded" description="Check your connection and retry.">
             <ui-button id="retry-button" class="m-motion m-press" variant="secondary">Retry loading</ui-button>
           </ui-empty-state>
         </div>
