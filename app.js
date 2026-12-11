@@ -12,14 +12,19 @@
   ];
 
   var STORAGE = { theme: "rust-everything-theme", accent: "rust-everything-accent" };
-  var state = { entries: [], baseEntries: [], module: null, type: "all", query: "", failures: [] };
+  var state = { modules: [], entries: [], visibleCount: 0, module: null, type: "all", query: "", failures: [] };
 
   var elements = {
     sidebar: document.getElementById("catalog-sidebar"),
+    mobileNav: document.querySelector(".mobile-nav-button"),
     search: document.getElementById("catalog-search"),
     typeFilter: document.getElementById("type-filter"),
-    table: document.getElementById("catalogue-table"),
+    index: document.getElementById("directory-index-links"),
+    indexHint: document.getElementById("index-hint"),
+    directory: document.getElementById("directory-content"),
     loading: document.getElementById("loading-state"),
+    empty: document.getElementById("empty-state"),
+    clearSearch: document.getElementById("clear-search"),
     error: document.getElementById("error-state"),
     retry: document.getElementById("retry-button"),
     total: document.getElementById("total-count"),
@@ -54,14 +59,22 @@
 
   function parseModule(markdown, module) {
     var lines = String(markdown || "").split(/\r?\n/);
-    var section = module.label;
+    var sections = [];
     var entries = [];
+    var currentSection = null;
     var seen = new Set();
+    var sectionIndex = 0;
 
     lines.forEach(function (line) {
-      var heading = line.match(/^#{2,4}\s+(.+?)\s*#*\s*$/);
+      var heading = line.match(/^(#{2,4})\s+(.+?)\s*#*\s*$/);
       if (heading) {
-        section = cleanDescription(heading[1]);
+        currentSection = {
+          id: module.id + "-section-" + (++sectionIndex),
+          title: cleanDescription(heading[2]),
+          depth: heading[1].length,
+          entries: []
+        };
+        sections.push(currentSection);
         return;
       }
 
@@ -82,129 +95,216 @@
       if (!name || !key || seen.has(key)) return;
       seen.add(key);
 
-      entries.push({
+      if (!currentSection) {
+        currentSection = {
+          id: module.id + "-section-general",
+          title: module.label,
+          depth: 2,
+          entries: []
+        };
+        sections.push(currentSection);
+      }
+
+      var entry = {
         id: module.id + "-" + entries.length,
         name: name,
         url: url,
         type: module.type,
         description: description,
-        section: section,
-        module: module.label,
+        section: currentSection.title,
+        sectionId: currentSection.id,
         moduleId: module.id,
         crate: crateMatch ? cleanDescription(crateMatch[1]) : "",
         crateUrl: crateMatch ? crateMatch[2] : ""
-      });
+      };
+      entries.push(entry);
+      currentSection.entries.push(entry);
     });
 
-    return entries;
+    sections = sections.filter(function (section) { return section.entries.length > 0; });
+    return {
+      id: module.id,
+      label: module.label,
+      type: module.type,
+      file: module.file,
+      entries: entries,
+      sections: sections
+    };
   }
 
-  function projectCell(value, row) {
-    var wrap = document.createElement("div");
-    wrap.className = "project-name-cell";
-
-    var link = document.createElement("a");
-    link.className = "project-link";
-    link.href = row.url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = value;
-
-    var external = document.createElement("ui-icon");
-    external.setAttribute("name", "external-link");
-    external.setAttribute("size", "12");
-    link.appendChild(external);
-    wrap.appendChild(link);
-
-    if (row.crateUrl) {
-      var crate = document.createElement("a");
-      crate.className = "crate-link";
-      crate.href = row.crateUrl;
-      crate.target = "_blank";
-      crate.rel = "noopener noreferrer";
-      crate.textContent = row.crate ? "Crate: " + row.crate : "crates.io";
-      wrap.appendChild(crate);
+  function createAnchor(label, href, className, external) {
+    var anchor = document.createElement("a");
+    anchor.className = className || "";
+    anchor.href = href;
+    anchor.textContent = label;
+    if (external) {
+      anchor.target = "_blank";
+      anchor.rel = "noopener noreferrer";
     }
-    return wrap;
+    return anchor;
   }
 
-  function configureTable() {
-    elements.table.columns = [
-      { key: "name", label: "Project", format: projectCell },
-      { key: "type", label: "Type", format: function (value) {
-        var span = document.createElement("span");
-        span.className = "entry-type";
-        span.textContent = value;
-        return span;
-      } },
-      { key: "description", label: "Description", format: function (value) {
-        var span = document.createElement("span");
-        span.className = "entry-description";
-        span.textContent = value || "";
-        return span;
-      } },
-      { key: "section", label: "Section", format: function (value) {
-        var span = document.createElement("span");
-        span.className = "entry-section";
-        span.textContent = value || "";
-        return span;
-      } }
-    ];
+  function matchesEntry(entry, query) {
+    if (!query) return true;
+    return [entry.name, entry.type, entry.description, entry.section, entry.moduleId]
+      .join(" ").toLowerCase().includes(query);
   }
 
-  function setActiveNavigation(moduleId) {
-    var items = elements.sidebar.querySelectorAll("ui-sidebar-item[href]");
-    items.forEach(function (item) {
-      item.toggleAttribute("active", item.getAttribute("href") === (moduleId ? "#" + moduleId : "#all"));
-    });
-  }
-
-  function updateHeadings() {
-    var module = MODULES.find(function (item) { return item.id === state.module; }) || null;
-    var heading = module ? module.label : (state.type === "all" ? "All entries" : state.type);
-    elements.resultsTitle.textContent = heading;
-    elements.breadcrumb.textContent = heading;
-    elements.resultsDescription.textContent = module
-      ? "Entries from " + module.file + "."
-      : "Browse the seven Markdown modules in their source order.";
-  }
-
-  function updateSummary() {
+  function getVisibleModules() {
     var query = state.query.trim().toLowerCase();
-    var count = query
-      ? state.baseEntries.filter(function (entry) {
-          return [entry.name, entry.type, entry.description, entry.section, entry.module]
-            .join(" ").toLowerCase().includes(query);
-        }).length
-      : state.baseEntries.length;
-
-    elements.resultCount.textContent = count.toLocaleString() + (count === 1 ? " entry" : " entries");
-    elements.total.textContent = state.entries.length.toLocaleString();
-
-    if (state.module || state.type !== "all" || query) {
-      elements.resultsDescription.textContent = "Filtered from " + state.entries.length.toLocaleString() + " catalogue entries.";
-    } else {
-      elements.resultsDescription.textContent = "Browse the seven Markdown modules in their source order.";
-    }
+    return state.modules.filter(function (module) {
+      if (state.module && module.id !== state.module) return false;
+      if (state.type !== "all" && module.type !== state.type) return false;
+      var count = 0;
+      module.sections.forEach(function (section) {
+        count += section.entries.filter(function (entry) { return matchesEntry(entry, query); }).length;
+      });
+      module.visibleCount = count;
+      return count > 0;
+    });
   }
 
-  function applyFilters() {
-    state.baseEntries = state.entries.filter(function (entry) {
-      if (state.module && entry.moduleId !== state.module) return false;
-      if (state.type !== "all" && entry.type !== state.type) return false;
-      return true;
+  function setActiveNavigation() {
+    var currentHref = state.module ? "#" + state.module : "#all";
+    elements.sidebar.querySelectorAll("ui-sidebar-item[href]").forEach(function (item) {
+      item.toggleAttribute("active", item.getAttribute("href") === currentHref);
+    });
+  }
+
+  function renderIndex(modules) {
+    elements.index.replaceChildren();
+    var fragment = document.createDocumentFragment();
+    modules.forEach(function (module) {
+      var anchor = createAnchor(module.label, "#" + module.id, "index-link");
+      var count = document.createElement("span");
+      count.className = "index-link-count";
+      count.textContent = module.visibleCount.toLocaleString();
+      anchor.appendChild(count);
+      fragment.appendChild(anchor);
+    });
+    elements.index.appendChild(fragment);
+    elements.indexHint.textContent = state.query
+      ? "Sections containing matching entries"
+      : "Jump to a catalogue module";
+  }
+
+  function appendEntry(list, entry) {
+    var item = document.createElement("li");
+    item.className = "directory-entry";
+    item.appendChild(createAnchor(entry.name, entry.url, "", true));
+
+    if (entry.description) {
+      var separator = document.createElement("span");
+      separator.className = "entry-separator";
+      separator.textContent = "—";
+      var description = document.createElement("span");
+      description.className = "entry-description";
+      description.textContent = entry.description;
+      item.append(separator, description);
+    }
+
+    if (entry.crateUrl) {
+      item.appendChild(createAnchor("crate: " + (entry.crate || "crates.io"), entry.crateUrl, "entry-crate", true));
+    }
+    list.appendChild(item);
+  }
+
+  function renderModule(module, query) {
+    var root = document.createElement("section");
+    root.className = "directory-module";
+    root.id = module.id;
+
+    var header = document.createElement("div");
+    header.className = "module-heading";
+    var title = document.createElement("h2");
+    title.textContent = module.label;
+    var count = document.createElement("span");
+    count.textContent = module.visibleCount.toLocaleString() + " entries";
+    header.append(title, count);
+    root.appendChild(header);
+
+    var visibleSections = module.sections.map(function (section) {
+      return {
+        source: section,
+        entries: section.entries.filter(function (entry) { return matchesEntry(entry, query); })
+      };
+    }).filter(function (section) { return section.entries.length > 0; });
+
+    if (visibleSections.length > 1) {
+      var subindex = document.createElement("nav");
+      subindex.className = "module-subindex";
+      subindex.setAttribute("aria-label", "Sections in " + module.label);
+      visibleSections.forEach(function (section) {
+        subindex.appendChild(createAnchor(section.source.title, "#" + section.source.id));
+      });
+      root.appendChild(subindex);
+    }
+
+    var groups = document.createElement("div");
+    groups.className = "directory-groups";
+
+    visibleSections.forEach(function (section) {
+      var block = document.createElement("section");
+      block.className = "directory-block";
+      block.id = section.source.id;
+      var level = Math.min(5, Math.max(3, section.source.depth + 1));
+      var heading = document.createElement("h" + level);
+      heading.textContent = section.source.title;
+      block.appendChild(heading);
+
+      var list = document.createElement("ul");
+      list.className = "directory-list";
+      section.entries.forEach(function (entry) { appendEntry(list, entry); });
+      block.appendChild(list);
+      groups.appendChild(block);
     });
 
-    elements.table.data = state.baseEntries;
-    elements.table.setFilter(state.query);
-    updateHeadings();
-    setActiveNavigation(state.module);
-    updateSummary();
+    root.appendChild(groups);
+    return root;
+  }
+
+  function renderDirectory() {
+    var query = state.query.trim().toLowerCase();
+    var modules = getVisibleModules();
+    var visibleCount = modules.reduce(function (sum, module) { return sum + module.visibleCount; }, 0);
+    state.visibleCount = visibleCount;
+
+    elements.total.textContent = state.entries.length.toLocaleString();
+    elements.resultCount.textContent = visibleCount.toLocaleString() + (visibleCount === 1 ? " entry" : " entries");
+    elements.directory.replaceChildren();
+    renderIndex(modules);
+
+    if (!visibleCount) {
+      elements.directory.hidden = true;
+      elements.empty.hidden = false;
+    } else {
+      elements.directory.hidden = false;
+      elements.empty.hidden = true;
+      var fragment = document.createDocumentFragment();
+      modules.forEach(function (module) { fragment.appendChild(renderModule(module, query)); });
+      elements.directory.appendChild(fragment);
+    }
+
+    var selectedModule = MODULES.find(function (module) { return module.id === state.module; });
+    var heading = selectedModule ? selectedModule.label : (state.type === "all" ? "Directory" : state.type);
+    elements.resultsTitle.textContent = query ? "Search results" : heading;
+    elements.breadcrumb.textContent = heading;
+    if (query) {
+      elements.resultsDescription.textContent = "Matches for “" + state.query.trim() + "” across the catalogue.";
+    } else if (selectedModule) {
+      elements.resultsDescription.textContent = "Browse categories and projects in this module.";
+    } else if (state.type !== "all") {
+      elements.resultsDescription.textContent = "Browse " + state.type.toLowerCase() + " by category.";
+    } else {
+      elements.resultsDescription.textContent = "Browse all seven catalogue modules, grouped by their original Markdown headings.";
+    }
+    setActiveNavigation();
   }
 
   async function loadCatalogue() {
     elements.loading.hidden = false;
-    elements.table.hidden = true;
+    elements.directory.hidden = true;
+    elements.empty.hidden = true;
     elements.error.hidden = true;
     elements.warning.hidden = true;
     elements.resultCount.textContent = "Loading";
@@ -215,24 +315,32 @@
       return parseModule(await response.text(), module);
     }));
 
-    var entries = [];
+    var modules = [];
     var failures = [];
     var seenGlobal = new Set();
     loaded.forEach(function (result, index) {
       if (result.status === "fulfilled") {
-        result.value.forEach(function (entry) {
-          var key = normalizeUrl(entry.url);
-          if (!seenGlobal.has(key)) {
+        var module = result.value;
+        module.sections.forEach(function (section) {
+          section.entries = section.entries.filter(function (entry) {
+            var key = normalizeUrl(entry.url);
+            if (seenGlobal.has(key)) return false;
             seenGlobal.add(key);
-            entries.push(entry);
-          }
+            return true;
+          });
         });
-      } else failures.push(MODULES[index].file + ": " + (result.reason && result.reason.message ? result.reason.message : "request failed"));
+        module.sections = module.sections.filter(function (section) { return section.entries.length > 0; });
+        module.entries = module.sections.reduce(function (all, section) { return all.concat(section.entries); }, []);
+        modules.push(module);
+      } else {
+        failures.push(MODULES[index].file + ": " + (result.reason && result.reason.message ? result.reason.message : "request failed"));
+      }
     });
 
+    var entries = modules.reduce(function (all, module) { return all.concat(module.entries); }, []);
     if (!entries.length) {
+      state.modules = [];
       state.entries = [];
-      state.failures = failures;
       elements.loading.hidden = true;
       elements.error.hidden = false;
       elements.resultCount.textContent = "Unavailable";
@@ -240,11 +348,11 @@
       return;
     }
 
+    state.modules = modules;
     state.entries = entries;
     state.failures = failures;
     elements.loading.hidden = true;
-    elements.table.hidden = false;
-    applyFilters();
+    renderDirectory();
 
     if (failures.length) {
       elements.warning.hidden = false;
@@ -264,6 +372,7 @@
     document.documentElement.style.setProperty("--ui-accent", value);
     document.documentElement.style.setProperty("--ui-accent-soft", "color-mix(in srgb, " + value + " 14%, transparent)");
     document.documentElement.style.setProperty("--ui-focus", "color-mix(in srgb, " + value + " 42%, transparent)");
+
     var hex = value.slice(1);
     var channels = [0, 2, 4].map(function (index) {
       var component = parseInt(hex.slice(index, index + 2), 16) / 255;
@@ -273,6 +382,7 @@
     var blackContrast = (luminance + 0.05) / 0.05;
     var whiteContrast = 1.05 / (luminance + 0.05);
     document.documentElement.style.setProperty("--ui-accent-contrast", blackContrast >= whiteContrast ? "#0a0a0a" : "#fafafa");
+
     if (persist) {
       try { localStorage.setItem(STORAGE.accent, value); } catch (error) { /* Storage may be unavailable. */ }
     }
@@ -295,20 +405,16 @@
   }
 
   function bindEvents() {
+    elements.mobileNav.addEventListener("click", function () { elements.sidebar.openMobile(); });
     elements.search.addEventListener("ui-input", function (event) {
       state.query = event.detail && event.detail.value != null ? event.detail.value : "";
-      if (!elements.table.hidden) {
-        elements.table.setFilter(state.query);
-        updateSummary();
-      }
+      renderDirectory();
     });
-
     elements.typeFilter.addEventListener("ui-change", function (event) {
       state.type = event.detail && event.detail.value ? event.detail.value : "all";
       state.module = null;
-      if (!elements.table.hidden) applyFilters();
+      renderDirectory();
     });
-
     elements.sidebar.addEventListener("ui-select", function (event) {
       var href = event.detail && event.detail.href ? event.detail.href : "";
       if (!href) return;
@@ -316,31 +422,40 @@
       state.module = href === "#all" ? null : href.slice(1);
       state.type = "all";
       elements.typeFilter.value = "all";
-      if (!elements.table.hidden) applyFilters();
+      renderDirectory();
     });
-
+    elements.clearSearch.addEventListener("click", function () {
+      state.query = "";
+      elements.search.value = "";
+      renderDirectory();
+    });
     elements.retry.addEventListener("click", loadCatalogue);
     elements.appearanceTrigger.addEventListener("click", function () { elements.drawer.show(); });
     elements.appearanceClose.addEventListener("click", function () { elements.drawer.close("done"); });
+
+    elements.themeTrigger.addEventListener("click", function () {
+      var current = document.documentElement.getAttribute("data-ui-theme") || "dark";
+      setTheme(current === "light" ? "dark" : "light", true);
+    });
+    elements.themeSelect.addEventListener("ui-change", function (event) {
+      setTheme(event.detail && event.detail.value ? event.detail.value : "dark", true);
+    });
+    elements.accentPicker.addEventListener("ui-change", function (event) {
+      var value = event.detail && (event.detail.value || event.detail.color);
+      setAccent(value, true);
+    });
     document.getElementById("reset-appearance").addEventListener("click", function () {
       setTheme("dark", true);
       setAccent("#C56A3C", true);
       elements.accentPicker.value = "#C56A3C";
       elements.themeSelect.value = "dark";
     });
-
-    elements.themeTrigger.addEventListener("click", function () {
-      var current = document.documentElement.getAttribute("data-ui-theme") || "dark";
-      setTheme(current === "light" ? "dark" : "light", true);
-    });
-
-    elements.themeSelect.addEventListener("ui-change", function (event) {
-      setTheme(event.detail && event.detail.value ? event.detail.value : "dark", true);
-    });
-
-    elements.accentPicker.addEventListener("ui-change", function (event) {
-      var value = event.detail && (event.detail.value || event.detail.color);
-      setAccent(value, true);
+    window.addEventListener("keydown", function (event) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        var input = elements.search.querySelector("input");
+        if (input) input.focus();
+      }
     });
   }
 
@@ -358,12 +473,11 @@
   }
 
   function start() {
-    configureTable();
     bindEvents();
     restorePreferences();
     loadCatalogue().catch(function (error) {
       elements.loading.hidden = true;
-      elements.table.hidden = true;
+      elements.directory.hidden = true;
       elements.error.hidden = false;
       elements.resultsDescription.textContent = "Catalogue loading failed: " + (error && error.message ? error.message : "Unknown error");
       elements.resultCount.textContent = "Unavailable";

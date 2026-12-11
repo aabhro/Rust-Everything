@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#0a0a0a">
-  <meta name="description" content="Browse Rust-built applications, customization tools, developer utilities, libraries and resources.">
-  <title>Rust Everything | Catalogue Browser</title>
+  <meta name="description" content="A searchable, wiki-style directory of Rust-built applications, developer tools, libraries and resources.">
+  <title>Rust Everything | Rust Project Directory</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -17,8 +17,8 @@
 </head>
 <body>
   <div class="app-shell">
-    <ui-sidebar id="catalog-sidebar" heading="Rust Everything" label="Catalogue navigation" width="264px" breakpoint="900">
-      <ui-sidebar-item href="#all" icon="layout-dashboard" label="All entries" active></ui-sidebar-item>
+    <ui-sidebar id="catalog-sidebar" heading="Rust Everything" label="Directory navigation" width="264px" breakpoint="900">
+      <ui-sidebar-item href="#all" icon="layout-dashboard" label="All sections" active></ui-sidebar-item>
       <ui-sidebar-item icon="folder" label="Applications" expanded>
         <ui-sidebar-item href="#desktop" icon="folder-open" label="Desktop, media & productivity"></ui-sidebar-item>
         <ui-sidebar-item href="#systems" icon="settings" label="Systems, security & infrastructure"></ui-sidebar-item>
@@ -31,16 +31,20 @@
       </ui-sidebar-item>
       <ui-sidebar-item href="#resources" icon="book-open" label="Registries & resources"></ui-sidebar-item>
       <div slot="footer" class="sidebar-foot">
-        <span>Source files</span>
-        <a href="catalog/README.md">Catalogue index</a>
+        <span>Repository</span>
+        <a href="https://github.com/aabhro/Rust-Everything" target="_blank" rel="noopener noreferrer">View source <ui-icon name="external-link" size="12"></ui-icon></a>
       </div>
     </ui-sidebar>
 
     <main class="main-content" id="main-content">
       <header class="topbar">
         <div class="topbar-leading">
-          <ui-button class="mobile-nav-button m-motion m-press" variant="subtle" icon="menu" label="Open catalogue navigation" data-ui-toggle="#catalog-sidebar"></ui-button>
-          <div class="breadcrumb-line"><span>Rust Everything</span><span class="breadcrumb-separator">/</span><strong id="breadcrumb-current">All entries</strong></div>
+          <ui-button class="mobile-nav-button m-motion m-press" variant="subtle" icon="menu" label="Open directory navigation"></ui-button>
+          <div class="breadcrumb-line">
+            <span>Rust Everything</span>
+            <span class="breadcrumb-separator">/</span>
+            <strong id="breadcrumb-current">All sections</strong>
+          </div>
         </div>
         <div class="topbar-actions">
           <a class="topbar-link" href="https://github.com/aabhro/Rust-Everything" target="_blank" rel="noopener noreferrer">Repository <ui-icon name="external-link" size="13"></ui-icon></a>
@@ -52,18 +56,26 @@
       <div class="page-content">
         <section class="page-heading" aria-labelledby="page-title">
           <div class="heading-copy">
-            <h1 id="page-title">Browse the Rust ecosystem.</h1>
-            <p>Explore applications, desktop customization, developer tools, libraries and resources. Each entry links to its upstream project.</p>
+            <h1 id="page-title">Rust Everything</h1>
+            <p>A directory of Rust-built applications, customizations, developer tools, libraries and useful resources.</p>
           </div>
           <div class="catalogue-total" aria-live="polite">
             <strong id="total-count">—</strong>
-            <span>catalogue entries</span>
+            <span>indexed entries</span>
           </div>
         </section>
 
-        <section class="browser-controls" aria-label="Catalogue search and filters">
-          <ui-search id="catalog-search" placeholder="Search names, descriptions and sections" label="Search catalogue"></ui-search>
-          <ui-select id="type-filter" label="Entry type" value="all" placement="bottom-end">
+        <section class="directory-index" aria-labelledby="index-title">
+          <div class="index-heading">
+            <h2 id="index-title">Browse sections</h2>
+            <span id="index-hint">Jump to a catalogue module</span>
+          </div>
+          <nav id="directory-index-links" class="directory-index-links" aria-label="On this page"></nav>
+        </section>
+
+        <section class="browser-controls" aria-label="Search and filter the directory">
+          <ui-search id="catalog-search" placeholder="Search the directory…" label="Search Rust projects"></ui-search>
+          <ui-select id="type-filter" label="Filter by type" value="all" placement="bottom-end">
             <ui-option value="all" selected>All types</ui-option>
             <ui-option value="Applications">Applications</ui-option>
             <ui-option value="Development tools">Development tools</ui-option>
@@ -74,28 +86,34 @@
 
         <div class="results-heading">
           <div>
-            <h2 id="results-title">All entries</h2>
-            <p id="results-description">Loading the catalogue modules.</p>
+            <h2 id="results-title">Directory</h2>
+            <p id="results-description">Loading catalogue sections.</p>
           </div>
           <span id="result-count" class="result-count" aria-live="polite">Loading</span>
         </div>
 
-        <div id="loading-state" class="loading-state" aria-label="Loading catalogue">
-          <ui-skeleton variant="text" lines="4" label="Loading Rust project catalogue"></ui-skeleton>
+        <div id="loading-state" class="loading-state" aria-label="Loading directory">
+          <ui-skeleton variant="text" lines="5" label="Loading catalogue modules"></ui-skeleton>
         </div>
 
-        <ui-data-table id="catalogue-table" row-key="id" page-size="20" sortable empty-label="No entries match the current search and filters." hidden></ui-data-table>
+        <div id="directory-content" class="directory-content" hidden></div>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <ui-empty-state icon="search" title="No matching entries" description="Try another search term or change the selected section.">
+            <ui-button id="clear-search" class="m-motion m-press" variant="secondary">Clear search</ui-button>
+          </ui-empty-state>
+        </div>
 
         <div id="error-state" class="error-state" hidden>
-          <ui-empty-state icon="triangle-alert" title="The catalogue could not be loaded" description="Check your connection and retry. The browser reads its data from the Markdown modules in this repository.">
-            <ui-button id="retry-button" class="m-motion m-press" variant="secondary" >Retry loading</ui-button>
+          <ui-empty-state icon="triangle-alert" title="The catalogue could not be loaded" description="Check your connection and retry. This directory reads directly from the Markdown modules in this repository.">
+            <ui-button id="retry-button" class="m-motion m-press" variant="secondary">Retry loading</ui-button>
           </ui-empty-state>
         </div>
 
         <p id="source-warning" class="source-warning" role="status" hidden></p>
 
         <footer class="page-footer">
-          <span>Catalogue data is read from the repository's Markdown modules.</span>
+          <span>Entries and descriptions are read from the repository's Markdown catalogue.</span>
           <div>
             <a href="catalog/README.md">Catalogue index</a>
             <a href="SOURCES.md">Sources & attribution</a>
@@ -122,7 +140,7 @@
       <div class="appearance-field">
         <div>
           <strong>Accent color</strong>
-          <p>Choose one accent for links and selected states. Your choice is saved on this device.</p>
+          <p>Choose an accent for links and selected states. Your choice is saved on this device.</p>
         </div>
         <ui-color-picker id="accent-picker" label="Choose accent color" value="#C56A3C" presets="#C56A3C,#B58BBF,#8AA1BD,#A4B89C,#D7B477,#D4D4D4"></ui-color-picker>
       </div>
