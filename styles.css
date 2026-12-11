@@ -40,15 +40,15 @@ html[data-ui-theme="light"] {
   --app-text: #0a0a0a;
   --app-secondary: #404040;
   --app-muted: #525252;
-  --ui-overlay: #0a0a0a;
-  --ui-overlay-text: #f5f5f5;
-  --ui-overlay-text-muted: #d4d4d4;
-  --ui-overlay-text-faint: #a3a3a3;
-  --ui-overlay-hover: rgba(245, 245, 245, .09);
-  --ui-overlay-selected: rgba(245, 245, 245, .08);
-  --ui-overlay-selected-border: rgba(245, 245, 245, .24);
-  --ui-overlay-border: rgba(245, 245, 245, .08);
-  --ui-overlay-divider: rgba(245, 245, 245, .08);
+  --ui-overlay: #ffffff;
+  --ui-overlay-text: #171717;
+  --ui-overlay-text-muted: #525252;
+  --ui-overlay-text-faint: #737373;
+  --ui-overlay-hover: rgba(10, 10, 10, .06);
+  --ui-overlay-selected: rgba(10, 10, 10, .06);
+  --ui-overlay-selected-border: rgba(10, 10, 10, .18);
+  --ui-overlay-border: rgba(10, 10, 10, .10);
+  --ui-overlay-divider: rgba(10, 10, 10, .08);
   --ui-overlay-backdrop: rgba(10, 10, 10, .42);
   --ui-accent: var(--app-accent);
   --ui-accent-hover: color-mix(in srgb, var(--app-accent) 84%, #0a0a0a);
@@ -232,6 +232,16 @@ h1 { margin: 0; color: var(--app-text); font-size: clamp(34px, 4vw, 44px); font-
     --app-text: #0a0a0a;
     --app-secondary: #404040;
     --app-muted: #525252;
+    --ui-overlay: #ffffff;
+    --ui-overlay-text: #171717;
+    --ui-overlay-text-muted: #525252;
+    --ui-overlay-text-faint: #737373;
+    --ui-overlay-hover: rgba(10, 10, 10, .06);
+    --ui-overlay-selected: rgba(10, 10, 10, .06);
+    --ui-overlay-selected-border: rgba(10, 10, 10, .18);
+    --ui-overlay-border: rgba(10, 10, 10, .10);
+    --ui-overlay-divider: rgba(10, 10, 10, .08);
+    --ui-overlay-backdrop: rgba(10, 10, 10, .42);
   }
 }
 @media (max-width: 900px) {
