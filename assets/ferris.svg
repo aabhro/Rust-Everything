@@ -67,7 +67,7 @@
   #g1052 {
     transform-box: fill-box;
     transform-origin: center;
-    animation: ferris-cross-grab-grab 5.4s cubic-bezier(.45, 0, .25, 1) infinite;
+    animation: ferris-cross-grab 5.4s cubic-bezier(.45, 0, .25, 1) infinite;
   }
   @keyframes ferris-breathe {
     0%, 100% { translate: 0 0; }
