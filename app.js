@@ -36,7 +36,6 @@
     typeFilter: document.getElementById("type-filter"),
     starredFilter: document.getElementById("starred-filter"),
     index: document.getElementById("directory-index-links"),
-    indexHint: document.getElementById("index-hint"),
     directory: document.getElementById("directory-content"),
     loading: document.getElementById("loading-state"),
     empty: document.getElementById("empty-state"),
@@ -45,9 +44,6 @@
     retry: document.getElementById("retry-button"),
     total: document.getElementById("total-count"),
     resultCount: document.getElementById("result-count"),
-    resultsTitle: document.getElementById("results-title"),
-    resultsDescription: document.getElementById("results-description"),
-    breadcrumb: document.getElementById("breadcrumb-current"),
     warning: document.getElementById("source-warning"),
     themeTrigger: document.getElementById("theme-trigger"),
     appearanceTrigger: document.getElementById("appearance-trigger"),
@@ -212,21 +208,27 @@
   }
 
   function renderIndex(modules) {
+    var icons = {
+      desktop: "monitor",
+      systems: "server",
+      development: "terminal",
+      "ai-libraries": "brain-circuit",
+      "systems-libraries": "network",
+      "gui-libraries": "panels-top-left",
+      resources: "book-open"
+    };
     elements.index.replaceChildren();
     var fragment = document.createDocumentFragment();
     modules.forEach(function (module) {
-      var count = module.visibleCount;
       var anchor = createAnchor(module.label, "#" + module.id, "index-link");
-      var total = document.createElement("span");
-      total.className = "index-link-count";
-      total.textContent = count.toLocaleString();
-      anchor.appendChild(total);
+      var icon = document.createElement("ui-icon");
+      icon.setAttribute("name", icons[module.id] || "folder");
+      icon.setAttribute("size", "15");
+      icon.setAttribute("aria-hidden", "true");
+      anchor.prepend(icon);
       fragment.appendChild(anchor);
     });
     elements.index.appendChild(fragment);
-    elements.indexHint.textContent = state.starredOnly
-      ? "Jump to a module with featured or recommended entries"
-      : "Jump to a catalogue module";
   }
 
   function appendStarMark(item, entry) {
@@ -325,9 +327,7 @@
     header.className = "module-heading";
     var title = document.createElement("h2");
     title.textContent = module.label;
-    var count = document.createElement("span");
-    count.textContent = visibleCount.toLocaleString() + " entries";
-    header.append(title, count);
+    header.appendChild(title);
     root.appendChild(header);
 
     var fragments = { subsections: [] };
@@ -381,17 +381,6 @@
       elements.directory.appendChild(fragment);
     }
 
-    var selectedModule = MODULES.find(function (module) { return module.id === state.module; });
-    var heading = selectedModule ? selectedModule.label : (state.type === "all" ? "Directory" : state.type);
-    elements.resultsTitle.textContent = state.starredOnly ? "Featured & recommended" : heading;
-    elements.breadcrumb.textContent = heading;
-    elements.resultsDescription.textContent = state.starredOnly
-      ? "Curated starting points from the repository's Windows-first highlights and each subsection."
-      : selectedModule
-        ? "Browse this module's topics and projects in one continuous list."
-        : state.type !== "all"
-          ? "Browse the selected type through its original nested headings."
-          : "Browse all seven modules in their original heading order.";
     elements.starredFilter.classList.toggle("is-active", state.starredOnly);
     elements.starredFilter.setAttribute("aria-pressed", String(state.starredOnly));
     setActiveNavigation();
@@ -564,7 +553,6 @@
       elements.loading.hidden = true;
       elements.error.hidden = false;
       elements.resultCount.textContent = "Unavailable";
-      elements.resultsDescription.textContent = "No catalogue modules could be read.";
       return;
     }
 
@@ -764,7 +752,6 @@
       elements.loading.hidden = true;
       elements.directory.hidden = true;
       elements.error.hidden = false;
-      elements.resultsDescription.textContent = "Catalogue loading failed: " + (error && error.message ? error.message : "Unknown error");
       elements.resultCount.textContent = "Unavailable";
     });
   }
