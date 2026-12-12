@@ -79,7 +79,7 @@ This is a cross-platform Rust catalogue, not a Windows-only compatibility list.
 
 The files under [catalog/](catalog/README.md) are split by use case so the project can keep growing without turning the root README into a wall of links. Each project should have one primary home. Use cross-links for related sections rather than duplicating entries.
 
-The initial expansion contains **1,345 unique catalogue records** after duplicate primary links were removed. This includes application projects, development tools, libraries, registries and reference resources. See [SOURCES.md](SOURCES.md) for the seed source and attribution.
+The catalogue contains **1,350 unique records** after duplicate primary links were removed, including the latest additions from the upstream Awesome Rust list. This includes application projects, development tools, libraries, registries and reference resources. See [SOURCES.md](SOURCES.md) for the seed source and attribution.
 
 ## Contributing
 

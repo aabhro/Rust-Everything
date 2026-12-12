@@ -6,14 +6,14 @@ The repository is split into focused Markdown modules. Add new entries to the mo
 
 | Area | Unique entries |
 |---|---:|
-| Applications | 776 |
-| Development tools | 124 |
+| Applications | 779 |
+| Development tools | 126 |
 | Libraries and frameworks | 426 |
 | Additional Windows-focused applications | 3 |
 | Registries and resources | 16 |
-| **Total catalogue records** | **1345** |
+| **Total catalogue records** | **1350** |
 
-Counts are based on primary project/resource links after duplicate-link removal in the initial import. The Windows-focused file contains only additions not already present in the imported catalogue.
+Counts are based on unique primary project/resource links after duplicate-link removal. The Windows-focused file contains only additions not already present in the imported catalogue.
 
 ## Browse
 

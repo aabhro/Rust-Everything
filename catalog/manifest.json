@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "totalCount": 1345,
+  "totalCount": 1350,
   "chunkSize": 250,
   "sectionPageSize": 50,
   "searchChunkSize": 10000,
@@ -9,7 +9,7 @@
       "id": "desktop",
       "label": "Desktop, media & productivity",
       "type": "Applications",
-      "count": 397,
+      "count": 399,
       "starredCount": 18,
       "chunks": [
         {
@@ -20,7 +20,7 @@
         {
           "file": "catalog/data/desktop-0001.json",
           "start": 250,
-          "count": 147
+          "count": 149
         }
       ],
       "searchChunks": [
@@ -49,12 +49,12 @@
           "level": 2,
           "depth": 0,
           "entryStart": 93,
-          "entryCount": 24,
+          "entryCount": 25,
           "starredIndices": [
             96
           ],
           "children": [],
-          "count": 24,
+          "count": 25,
           "starredCount": 1
         },
         {
@@ -62,11 +62,11 @@
           "title": "File manager",
           "level": 2,
           "depth": 0,
-          "entryStart": 117,
+          "entryStart": 118,
           "entryCount": 11,
           "starredIndices": [
-            120,
-            127
+            121,
+            128
           ],
           "children": [],
           "count": 11,
@@ -77,10 +77,10 @@
           "title": "Finance",
           "level": 2,
           "depth": 0,
-          "entryStart": 128,
+          "entryStart": 129,
           "entryCount": 9,
           "starredIndices": [
-            132
+            133
           ],
           "children": [],
           "count": 9,
@@ -91,10 +91,10 @@
           "title": "Games",
           "level": 2,
           "depth": 0,
-          "entryStart": 137,
+          "entryStart": 138,
           "entryCount": 30,
           "starredIndices": [
-            164
+            165
           ],
           "children": [],
           "count": 30,
@@ -105,10 +105,10 @@
           "title": "Graphics",
           "level": 2,
           "depth": 0,
-          "entryStart": 167,
+          "entryStart": 168,
           "entryCount": 16,
           "starredIndices": [
-            168
+            169
           ],
           "children": [],
           "count": 16,
@@ -119,10 +119,10 @@
           "title": "Image processing",
           "level": 2,
           "depth": 0,
-          "entryStart": 183,
+          "entryStart": 184,
           "entryCount": 12,
           "starredIndices": [
-            184
+            185
           ],
           "children": [],
           "count": 12,
@@ -133,14 +133,14 @@
           "title": "Productivity",
           "level": 2,
           "depth": 0,
-          "entryStart": 195,
-          "entryCount": 76,
+          "entryStart": 196,
+          "entryCount": 77,
           "starredIndices": [
-            199,
-            214
+            200,
+            216
           ],
           "children": [],
-          "count": 76,
+          "count": 77,
           "starredCount": 2
         },
         {
@@ -148,11 +148,11 @@
           "title": "Text editors",
           "level": 2,
           "depth": 0,
-          "entryStart": 271,
+          "entryStart": 273,
           "entryCount": 24,
           "starredIndices": [
-            285,
-            294
+            287,
+            296
           ],
           "children": [],
           "count": 24,
@@ -163,10 +163,10 @@
           "title": "Text processing",
           "level": 2,
           "depth": 0,
-          "entryStart": 295,
+          "entryStart": 297,
           "entryCount": 24,
           "starredIndices": [
-            297
+            299
           ],
           "children": [],
           "count": 24,
@@ -177,11 +177,11 @@
           "title": "Utilities",
           "level": 2,
           "depth": 0,
-          "entryStart": 319,
+          "entryStart": 321,
           "entryCount": 63,
           "starredIndices": [
-            359,
-            370
+            361,
+            372
           ],
           "children": [],
           "count": 63,
@@ -192,10 +192,10 @@
           "title": "Video",
           "level": 2,
           "depth": 0,
-          "entryStart": 382,
+          "entryStart": 384,
           "entryCount": 15,
           "starredIndices": [
-            384
+            386
           ],
           "children": [],
           "count": 15,
@@ -207,7 +207,7 @@
       "id": "systems",
       "label": "Systems, security & infrastructure",
       "type": "Applications",
-      "count": 379,
+      "count": 380,
       "starredCount": 19,
       "chunks": [
         {
@@ -218,7 +218,7 @@
         {
           "file": "catalog/data/systems-0001.json",
           "start": 250,
-          "count": 129
+          "count": 130
         }
       ],
       "searchChunks": [
@@ -442,12 +442,12 @@
           "level": 2,
           "depth": 0,
           "entryStart": 336,
-          "entryCount": 19,
+          "entryCount": 20,
           "starredIndices": [
             337
           ],
           "children": [],
-          "count": 19,
+          "count": 20,
           "starredCount": 1
         },
         {
@@ -455,10 +455,10 @@
           "title": "Web Servers",
           "level": 2,
           "depth": 0,
-          "entryStart": 355,
+          "entryStart": 356,
           "entryCount": 18,
           "starredIndices": [
-            356
+            357
           ],
           "children": [],
           "count": 18,
@@ -469,10 +469,10 @@
           "title": "Workflow Automation",
           "level": 2,
           "depth": 0,
-          "entryStart": 373,
+          "entryStart": 374,
           "entryCount": 6,
           "starredIndices": [
-            376
+            377
           ],
           "children": [],
           "count": 6,
@@ -484,13 +484,13 @@
       "id": "development",
       "label": "Development tools",
       "type": "Development tools",
-      "count": 124,
+      "count": 126,
       "starredCount": 10,
       "chunks": [
         {
           "file": "catalog/data/development-0000.json",
           "start": 0,
-          "count": 124
+          "count": 126
         }
       ],
       "searchChunks": [
@@ -503,12 +503,12 @@
           "level": 2,
           "depth": 0,
           "entryStart": 0,
-          "entryCount": 68,
+          "entryCount": 69,
           "starredIndices": [
             4
           ],
           "children": [],
-          "count": 68,
+          "count": 69,
           "starredCount": 1
         },
         {
@@ -516,32 +516,18 @@
           "title": "Build system",
           "level": 2,
           "depth": 0,
-          "entryStart": 68,
-          "entryCount": 12,
+          "entryStart": 69,
+          "entryCount": 13,
           "starredIndices": [
-            69
+            71
           ],
           "children": [],
-          "count": 12,
+          "count": 13,
           "starredCount": 1
         },
         {
           "id": "development-section-3",
           "title": "Debugging",
-          "level": 2,
-          "depth": 0,
-          "entryStart": 80,
-          "entryCount": 2,
-          "starredIndices": [
-            81
-          ],
-          "children": [],
-          "count": 2,
-          "starredCount": 1
-        },
-        {
-          "id": "development-section-4",
-          "title": "Deployment",
           "level": 2,
           "depth": 0,
           "entryStart": 82,
@@ -554,14 +540,28 @@
           "starredCount": 1
         },
         {
+          "id": "development-section-4",
+          "title": "Deployment",
+          "level": 2,
+          "depth": 0,
+          "entryStart": 84,
+          "entryCount": 2,
+          "starredIndices": [
+            85
+          ],
+          "children": [],
+          "count": 2,
+          "starredCount": 1
+        },
+        {
           "id": "development-section-7",
           "title": "Formatters",
           "level": 2,
           "depth": 0,
-          "entryStart": 84,
+          "entryStart": 86,
           "entryCount": 5,
           "starredIndices": [
-            87
+            89
           ],
           "children": [],
           "count": 5,
@@ -572,10 +572,10 @@
           "title": "Profiling",
           "level": 2,
           "depth": 0,
-          "entryStart": 89,
+          "entryStart": 91,
           "entryCount": 9,
           "starredIndices": [
-            90
+            92
           ],
           "children": [],
           "count": 9,
@@ -586,10 +586,10 @@
           "title": "Services",
           "level": 2,
           "depth": 0,
-          "entryStart": 98,
+          "entryStart": 100,
           "entryCount": 3,
           "starredIndices": [
-            100
+            102
           ],
           "children": [],
           "count": 3,
@@ -600,10 +600,10 @@
           "title": "Static analysis",
           "level": 2,
           "depth": 0,
-          "entryStart": 101,
+          "entryStart": 103,
           "entryCount": 13,
           "starredIndices": [
-            105
+            107
           ],
           "children": [],
           "count": 13,
@@ -614,10 +614,10 @@
           "title": "Transpiling",
           "level": 2,
           "depth": 0,
-          "entryStart": 114,
+          "entryStart": 116,
           "entryCount": 6,
           "starredIndices": [
-            118
+            120
           ],
           "children": [],
           "count": 6,
@@ -628,10 +628,10 @@
           "title": "Tunnel",
           "level": 2,
           "depth": 0,
-          "entryStart": 120,
+          "entryStart": 122,
           "entryCount": 4,
           "starredIndices": [
-            120
+            122
           ],
           "children": [],
           "count": 4,
