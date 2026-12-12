@@ -486,7 +486,8 @@ const buildAtlas = (gl, characters, fontFamily) => {
     let grainClock = 0;
     let raf = 0;
     let last = 0;
-    let visible = true;
+    let visible = false;
+    let needsResize = true;
     let disposed = false;
     let ready = !parallel;
 
@@ -562,7 +563,7 @@ const buildAtlas = (gl, characters, fontFamily) => {
     };
 
     const draw = () => {
-      if (!ready) return;
+      if (!ready || disposed || !visible || document.hidden) return;
       const s = settingsRef.current;
       const aspect = view.width / view.height;
       syncAtlas();
@@ -631,6 +632,11 @@ const buildAtlas = (gl, characters, fontFamily) => {
     };
 
     const resize = () => {
+      if (disposed || !visible || document.hidden) {
+        needsResize = true;
+        return;
+      }
+      needsResize = false;
       const s = settingsRef.current;
       view.width = Math.max(1, container.clientWidth);
       view.height = Math.max(1, container.clientHeight);
@@ -736,6 +742,7 @@ const buildAtlas = (gl, characters, fontFamily) => {
     };
 
     const onPointerMove = event => {
+      if (!visible || document.hidden || disposed) return;
       locate(event);
       const s = settingsRef.current;
       if (!pointer.inside || !s.mouseInteraction || reduce) return;
@@ -755,6 +762,7 @@ const buildAtlas = (gl, characters, fontFamily) => {
     };
 
     const onPointerDown = event => {
+      if (!visible || document.hidden || disposed) return;
       locate(event);
       const s = settingsRef.current;
       if (!pointer.inside || !s.clickEffect || reduce) return;
@@ -765,18 +773,32 @@ const buildAtlas = (gl, characters, fontFamily) => {
 
     const onVisibility = () => {
       last = 0;
-      wake();
+      if (document.hidden) {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+      } else if (visible) {
+        if (needsResize) resize();
+        else wake();
+      }
     };
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
     const intersection = new IntersectionObserver(entries => {
-      visible = entries.some(entry => entry.isIntersecting);
-      if (visible) {
-        last = 0;
-        wake();
+      // A zero-area edge contact is not visible: pause until pixels actually re-enter.
+      const nextVisible = entries.some(entry => entry.isIntersecting && entry.intersectionRatio > 0);
+      if (nextVisible === visible) return;
+      visible = nextVisible;
+      last = 0;
+      if (visible && !document.hidden) {
+        if (needsResize) resize();
+        else wake();
+      } else {
+        // Stop the RAF chain immediately; do not keep polling while off-screen.
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
       }
-    });
+    }, { threshold: 0 });
     intersection.observe(container);
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
