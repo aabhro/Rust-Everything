@@ -199,6 +199,9 @@
           "count": 15,
           "starredCount": 1
         }
+      ],
+      "searchChunks": [
+        "search/desktop-0000.json"
       ]
     },
     {
@@ -474,6 +477,9 @@
           "count": 6,
           "starredCount": 1
         }
+      ],
+      "searchChunks": [
+        "search/systems-0000.json"
       ]
     },
     {
@@ -631,6 +637,9 @@
           "count": 4,
           "starredCount": 1
         }
+      ],
+      "searchChunks": [
+        "search/development-0000.json"
       ]
     },
     {
@@ -913,6 +922,9 @@
           "count": 2,
           "starredCount": 1
         }
+      ],
+      "searchChunks": [
+        "search/ai-libraries-0000.json"
       ]
     },
     {
@@ -1196,6 +1208,9 @@
           "count": 8,
           "starredCount": 1
         }
+      ],
+      "searchChunks": [
+        "search/systems-libraries-0000.json"
       ]
     },
     {
@@ -1437,6 +1452,9 @@
           "count": 1,
           "starredCount": 1
         }
+      ],
+      "searchChunks": [
+        "search/gui-libraries-0000.json"
       ]
     },
     {
@@ -1498,7 +1516,11 @@
           "count": 3,
           "starredCount": 3
         }
+      ],
+      "searchChunks": [
+        "search/resources-0000.json"
       ]
     }
-  ]
+  ],
+  "searchChunkSize": 10000
 }

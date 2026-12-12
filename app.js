@@ -911,7 +911,12 @@
     state.searchWorker.addEventListener("error", function () {
       elements.palette.announce("Search worker failed to start.");
     });
-    state.searchWorker.postMessage({ type: "init" });
+    state.searchWorker.postMessage({
+      type: "init",
+      searchFiles: state.modules.reduce(function (files, module) {
+        return files.concat(module.searchChunks || []);
+      }, [])
+    });
     return state.searchWorker;
   }
 
@@ -975,7 +980,8 @@
         return {
           id: metadata.id, label: metadata.label, type: metadata.type,
           count: metadata.count, starredCount: metadata.starredCount || 0,
-          chunks: metadata.chunks || [], sections: hydrateSections(metadata.sections)
+          chunks: metadata.chunks || [], searchChunks: metadata.searchChunks || [],
+          sections: hydrateSections(metadata.sections)
         };
       });
       state.totalCount = Number(manifestData.totalCount) ||

@@ -232,10 +232,10 @@ This section is operational guidance for any future chat, agent, or contributor 
 - [x] Keep Markdown as the human-edited source of truth and compile it at deploy time.
 - [x] Generate compact module/section metadata plus 250-record data chunks.
 - [x] Render bounded 50-record pages per section instead of appending every entry to the DOM.
-- [x] Move global catalogue search into a lazily initialized Web Worker.
+- [x] Move global catalogue search into a lazily initialized Web Worker with compact 10,000-record shards and cancellable scans.
 - [x] Generate ignored runtime data assets during GitHub Pages deployment.
 - [ ] Measure cold-load requests, manifest size, first-section latency, search-index transfer/parse time, and DOM node counts on real devices.
-- [ ] Add module-sharded search indexes when the global search index reaches its measured size budget.
+- [ ] Measure compact search-shard transfer and parse time at 10k, 50k and 100k synthetic records.
 - [ ] Revisit section metadata sharding if the manifest exceeds approximately 250 KB.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the build/data flow, technology trade-offs, and scale thresholds.

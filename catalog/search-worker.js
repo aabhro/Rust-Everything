@@ -5,18 +5,46 @@ let records = null;
 let loading = null;
 let latestRequestId = 0;
 
-function loadIndex() {
+function decodeRecord(row) {
+  return {
+    id: row[0],
+    name: row[1],
+    url: row[2],
+    description: row[3],
+    type: row[4],
+    section: row[5],
+    moduleId: row[6],
+    moduleLabel: row[7],
+    crate: row[8],
+    crateUrl: row[9],
+    featured: row[10] === 1,
+    recommended: row[11] === 1,
+    searchText: [row[1], row[3], row[5], row[7], row[4], row[8]].join(" ").toLowerCase()
+  };
+}
+
+function loadIndex(searchFiles) {
   if (loading) return loading;
-  loading = fetch("search-index.json", { cache: "force-cache" })
-    .then(function (response) {
-      if (!response.ok) throw new Error("Search index returned HTTP " + response.status);
+  if (!Array.isArray(searchFiles) || !searchFiles.length) {
+    return Promise.reject(new Error("No catalogue search shards were provided."));
+  }
+
+  loading = Promise.all(searchFiles.map(function (file) {
+    return fetch(file, { cache: "force-cache" }).then(function (response) {
+      if (!response.ok) throw new Error(file + " returned HTTP " + response.status);
       return response.json();
-    })
-    .then(function (data) {
-      if (!Array.isArray(data)) throw new Error("Search index has an invalid format.");
-      records = data;
-      return records;
     });
+  })).then(function (shards) {
+    records = [];
+    shards.forEach(function (shard) {
+      if (!Array.isArray(shard)) throw new Error("A catalogue search shard has an invalid format.");
+      shard.forEach(function (row) { records.push(decodeRecord(row)); });
+    });
+    return records;
+  }).catch(function (error) {
+    loading = null;
+    throw error;
+  });
   return loading;
 }
 
@@ -43,6 +71,7 @@ async function runSearch(query, requestId) {
     self.postMessage({ type: "results", requestId: requestId, results: [] });
     return;
   }
+
   const matches = [];
   const source = records || [];
   for (let index = 0; index < source.length; index++) {
@@ -54,6 +83,7 @@ async function runSearch(query, requestId) {
     }
   }
   if (requestId !== latestRequestId) return;
+
   matches.sort(function (a, b) {
     return b.score - a.score || a.record.name.localeCompare(b.record.name);
   });
@@ -68,17 +98,20 @@ self.addEventListener("message", async function (event) {
   const message = event.data || {};
   if (message.type === "init") {
     try {
-      await loadIndex();
+      await loadIndex(message.searchFiles);
       self.postMessage({ type: "ready" });
     } catch (error) {
-      self.postMessage({ type: "error", message: error.message || "Could not load search index." });
+      self.postMessage({ type: "error", message: error.message || "Could not load catalogue search shards." });
     }
     return;
   }
   if (message.type === "query") {
     latestRequestId = message.requestId;
     try {
-      if (!records) await loadIndex();
+      if (!records) {
+        if (Array.isArray(message.searchFiles) && message.searchFiles.length) await loadIndex(message.searchFiles);
+        else throw new Error("The search index is not initialized.");
+      }
       await runSearch(message.query, message.requestId);
     } catch (error) {
       self.postMessage({ type: "error", requestId: message.requestId, message: error.message || "Search failed." });

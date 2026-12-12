@@ -6,6 +6,7 @@ const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "..");
 const CHUNK_SIZE = 250;
+const SEARCH_CHUNK_SIZE = 10000;
 const MODULES = [
   { id: "desktop", label: "Desktop, media & productivity", type: "Applications", file: "catalog/01-applications-desktop-and-productivity.md" },
   { id: "systems", label: "Systems, security & infrastructure", type: "Applications", file: "catalog/02-applications-infrastructure-and-systems.md" },
@@ -36,7 +37,6 @@ function buildCatalogue() {
   const recommendations = JSON.parse(fs.readFileSync(path.join(ROOT, "catalog/recommendations.json"), "utf8"));
   const featured = new Set((recommendations.featured || []).map(normalizeUrl));
   const globalSeen = new Set();
-  const searchIndex = [];
   const modules = [];
   const chunkDirectory = path.join(ROOT, "catalog/data");
 
@@ -49,6 +49,7 @@ function buildCatalogue() {
     const stack = [];
     const localSeen = new Set();
     const entries = [];
+    const searchRecords = [];
     const recommended = recommendations.recommended && recommendations.recommended[definition.id]
       ? recommendations.recommended[definition.id]
       : {};
@@ -133,11 +134,11 @@ function buildCatalogue() {
       entries.push(record);
       section.entryCount += 1;
       if (isFeatured || isRecommended) section.starredIndices.push(index);
-      searchIndex.push({
-        ...record,
-        searchText: [record.name, record.description, record.section, record.moduleLabel, record.type, record.crate]
-          .join(" ").toLowerCase()
-      });
+      searchRecords.push([
+        record.id, record.name, record.url, record.description, record.type,
+        record.section, record.moduleId, record.moduleLabel, record.crate,
+        record.crateUrl, record.featured ? 1 : 0, record.recommended ? 1 : 0
+      ]);
     }
 
     function prune(sections) {
@@ -159,6 +160,14 @@ function buildCatalogue() {
       chunks.push({ file, start, count: chunk.length });
     }
 
+    const searchChunks = [];
+    for (let start = 0, shardNumber = 0; start < searchRecords.length; start += SEARCH_CHUNK_SIZE, shardNumber += 1) {
+      const shard = searchRecords.slice(start, start + SEARCH_CHUNK_SIZE);
+      const shardName = definition.id + "-" + String(shardNumber).padStart(4, "0") + ".json";
+      fs.writeFileSync(path.join(ROOT, "catalog/search", shardName), JSON.stringify(shard), "utf8");
+      searchChunks.push("search/" + shardName);
+    }
+
     modules.push({
       id: definition.id,
       label: definition.label,
@@ -166,6 +175,7 @@ function buildCatalogue() {
       count: entries.length,
       starredCount: sections.reduce((sum, section) => sum + section.starredCount, 0),
       chunks,
+      searchChunks,
       sections
     });
     if (chunks.reduce((sum, chunk) => sum + chunk.count, 0) !== entries.length) {
@@ -174,8 +184,8 @@ function buildCatalogue() {
   }
 
   const totalCount = modules.reduce((sum, module) => sum + module.count, 0);
-  if (searchIndex.length !== totalCount || globalSeen.size !== totalCount) {
-    throw new Error("Catalogue/index cardinality mismatch.");
+  if (globalSeen.size !== totalCount) {
+    throw new Error("Catalogue cardinality mismatch.");
   }
 
   const manifest = {
@@ -183,12 +193,10 @@ function buildCatalogue() {
     totalCount,
     chunkSize: CHUNK_SIZE,
     sectionPageSize: 50,
-    searchIndex: "catalog/search-index.json",
+    searchChunkSize: SEARCH_CHUNK_SIZE,
     modules
   };
   fs.writeFileSync(path.join(ROOT, "catalog/manifest.json"), JSON.stringify(manifest, null, 2) + "\n", "utf8");
-  fs.writeFileSync(path.join(ROOT, "catalog/search-index.json"), JSON.stringify(searchIndex), "utf8");
-
   process.stdout.write(
     "Built " + totalCount.toLocaleString() + " unique catalogue records in " +
     modules.reduce((sum, module) => sum + module.chunks.length, 0) +
