@@ -796,3 +796,7 @@ ui-sidebar[collapsed]:not([data-mobile]) {
   .section-pagination, .section-loading-note { margin-left: 21px; }
   .section-retry-button { margin-left: 21px; }
 }
+
+
+/* Maintainer-managed New marker */
+.entry-new { display: inline-flex; align-items: center; margin-right: 8px; padding: 2px 6px; border: 1px solid color-mix(in srgb, var(--app-accent) 48%, transparent); border-radius: 999px; color: var(--app-accent); font-size: 9px; font-weight: 750; letter-spacing: .07em; line-height: 1.35; text-transform: uppercase; vertical-align: middle; white-space: nowrap; }
