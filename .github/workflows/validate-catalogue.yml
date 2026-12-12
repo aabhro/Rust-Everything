@@ -6,6 +6,7 @@ on:
       - "catalog/**"
       - "scripts/build-catalogue-manifest.js"
       - "app.js"
+      - "motion/gradient-ascii.js"
       - "catalog/search-worker.js"
       - ".github/workflows/validate-catalogue.yml"
   push:
@@ -15,6 +16,7 @@ on:
       - "catalog/**"
       - "scripts/build-catalogue-manifest.js"
       - "app.js"
+      - "motion/gradient-ascii.js"
       - "catalog/search-worker.js"
       - ".github/workflows/validate-catalogue.yml"
 
@@ -34,6 +36,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check app.js
+          node --check motion/gradient-ascii.js
           node --check catalog/search-worker.js
           node --check scripts/build-catalogue-manifest.js
       - name: Rebuild catalogue data

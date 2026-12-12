@@ -15,9 +15,11 @@
   <link rel="stylesheet" href="motion/tokens.css">
   <link rel="stylesheet" href="motion/patterns.css">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="motion/gradient-ascii.css">
 </head>
 <body>
   <section class="landing-screen" aria-label="Ferris mascot introduction">
+    <div class="hero-gradient" id="hero-gradient" aria-hidden="true"><canvas class="gradient-ascii-canvas"></canvas></div>
     <nav class="hero-utility-stack" aria-label="Project links">
       <a class="hero-utility-button" href="https://github.com/aabhro/Rust-Everything" target="_blank" rel="noopener noreferrer" aria-label="Open Rust Everything on GitHub" title="GitHub">
         <svg class="github-mark" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.17c-3.2.7-3.88-1.36-3.88-1.36-.53-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.41-5.26 5.7.41.35.78 1.03.78 2.08v3.08c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
@@ -214,6 +216,7 @@ ui: describe the interface change</code></pre>
 
   <script src="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@0cd8493289106f8bf1a226a2a46df288a6a3a99f/dist/omorphia.min.js" integrity="sha384-pr7dQiy0pz9CmDmVcferpC/oJX2BYFeyKt5sldlsTPutw2WxdI2y/94collB28v2" crossorigin="anonymous" defer></script>
   <script src="motion/motion.js" defer></script>
+  <script src="motion/gradient-ascii.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>
