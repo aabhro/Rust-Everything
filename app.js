@@ -1066,12 +1066,21 @@
 
   function validHex(value) { return /^#[0-9a-f]{6}$/i.test(String(value || "")); }
 
+  var accentPointerActive = false;
+  var pendingAccentValue = "";
+
+  function applyPendingAccent() {
+    if (!pendingAccentValue) return;
+    var value = pendingAccentValue;
+    pendingAccentValue = "";
+    setAccent(value, true);
+  }
+
   function setAccent(value, persist) {
     if (!validHex(value)) return;
+    // The stylesheet derives the other accent tokens from --app-accent.
+    // Updating only the source token avoids redundant document-wide invalidations.
     document.documentElement.style.setProperty("--app-accent", value);
-    document.documentElement.style.setProperty("--ui-accent", value);
-    document.documentElement.style.setProperty("--ui-accent-soft", "color-mix(in srgb, " + value + " 14%, transparent)");
-    document.documentElement.style.setProperty("--ui-focus", "color-mix(in srgb, " + value + " 42%, transparent)");
     var hex = value.slice(1);
     var channels = [0, 2, 4].map(function (index) {
       var component = parseInt(hex.slice(index, index + 2), 16) / 255;
@@ -1180,11 +1189,31 @@
     elements.themeSelect.addEventListener("ui-change", function (event) {
       setTheme(event.detail && event.detail.value ? event.detail.value : "dark", true);
     });
+    // Omorphia emits ui-change for every pointer move while the colour wheel is dragged.
+    // Keep that live preview inside the picker and recolour the page only on release.
+    document.addEventListener("pointerdown", function (event) {
+      if (elements.accentPicker.contains(event.target)) accentPointerActive = true;
+    }, true);
+    function finishAccentPointer() {
+      if (!accentPointerActive) return;
+      accentPointerActive = false;
+      applyPendingAccent();
+    }
+    document.addEventListener("pointerup", finishAccentPointer, true);
+    document.addEventListener("pointercancel", finishAccentPointer, true);
+
     elements.accentPicker.addEventListener("ui-change", function (event) {
       var value = event.detail && (event.detail.value || event.detail.color);
+      if (!validHex(value)) return;
+      if (accentPointerActive) {
+        pendingAccentValue = value;
+        return;
+      }
       setAccent(value, true);
     });
     document.getElementById("reset-appearance").addEventListener("click", function () {
+      accentPointerActive = false;
+      pendingAccentValue = "";
       setTheme("dark", true);
       setAccent("#C56A3C", true);
       elements.accentPicker.value = "#C56A3C";
