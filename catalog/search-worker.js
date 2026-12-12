@@ -64,8 +64,17 @@ function scoreRecord(record, terms) {
   return score;
 }
 
+function compareMatches(a, b) {
+  return b.score - a.score || a.record.name.localeCompare(b.record.name);
+}
+
+function keepTopMatches(matches) {
+  matches.sort(compareMatches);
+  if (matches.length > 50) matches.length = 50;
+}
+
 async function runSearch(query, requestId) {
-  latestRequestId = requestId;
+  if (requestId !== latestRequestId) return;
   const terms = String(query || "").toLowerCase().trim().split(/\s+/).filter(Boolean);
   if (!terms.length) {
     self.postMessage({ type: "results", requestId: requestId, results: [] });
@@ -77,6 +86,7 @@ async function runSearch(query, requestId) {
   for (let index = 0; index < source.length; index++) {
     const score = scoreRecord(source[index], terms);
     if (score >= 0) matches.push({ score: score, record: source[index] });
+    if (matches.length >= 2000) keepTopMatches(matches);
     if (index > 0 && index % 4000 === 0) {
       await new Promise(resolve => setTimeout(resolve, 0));
       if (requestId !== latestRequestId) return;
@@ -84,13 +94,11 @@ async function runSearch(query, requestId) {
   }
   if (requestId !== latestRequestId) return;
 
-  matches.sort(function (a, b) {
-    return b.score - a.score || a.record.name.localeCompare(b.record.name);
-  });
+  keepTopMatches(matches);
   self.postMessage({
     type: "results",
     requestId: requestId,
-    results: matches.slice(0, 50).map(function (match) { return match.record; })
+    results: matches.map(function (match) { return match.record; })
   });
 }
 
