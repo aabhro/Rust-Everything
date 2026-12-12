@@ -3,6 +3,7 @@
   "totalCount": 1345,
   "chunkSize": 250,
   "sectionPageSize": 50,
+  "searchChunkSize": 10000,
   "modules": [
     {
       "id": "desktop",
@@ -21,6 +22,9 @@
           "start": 250,
           "count": 147
         }
+      ],
+      "searchChunks": [
+        "search/desktop-0000.json"
       ],
       "sections": [
         {
@@ -197,9 +201,6 @@
           "count": 15,
           "starredCount": 1
         }
-      ],
-      "searchChunks": [
-        "search/desktop-0000.json"
       ]
     },
     {
@@ -219,6 +220,9 @@
           "start": 250,
           "count": 129
         }
+      ],
+      "searchChunks": [
+        "search/systems-0000.json"
       ],
       "sections": [
         {
@@ -474,9 +478,6 @@
           "count": 6,
           "starredCount": 1
         }
-      ],
-      "searchChunks": [
-        "search/systems-0000.json"
       ]
     },
     {
@@ -491,6 +492,9 @@
           "start": 0,
           "count": 124
         }
+      ],
+      "searchChunks": [
+        "search/development-0000.json"
       ],
       "sections": [
         {
@@ -633,9 +637,6 @@
           "count": 4,
           "starredCount": 1
         }
-      ],
-      "searchChunks": [
-        "search/development-0000.json"
       ]
     },
     {
@@ -650,6 +651,9 @@
           "start": 0,
           "count": 160
         }
+      ],
+      "searchChunks": [
+        "search/ai-libraries-0000.json"
       ],
       "sections": [
         {
@@ -917,9 +921,6 @@
           "count": 2,
           "starredCount": 1
         }
-      ],
-      "searchChunks": [
-        "search/ai-libraries-0000.json"
       ]
     },
     {
@@ -934,6 +935,9 @@
           "start": 0,
           "count": 141
         }
+      ],
+      "searchChunks": [
+        "search/systems-libraries-0000.json"
       ],
       "sections": [
         {
@@ -1202,9 +1206,6 @@
           "count": 8,
           "starredCount": 1
         }
-      ],
-      "searchChunks": [
-        "search/systems-libraries-0000.json"
       ]
     },
     {
@@ -1219,6 +1220,9 @@
           "start": 0,
           "count": 125
         }
+      ],
+      "searchChunks": [
+        "search/gui-libraries-0000.json"
       ],
       "sections": [
         {
@@ -1445,9 +1449,6 @@
           "count": 1,
           "starredCount": 1
         }
-      ],
-      "searchChunks": [
-        "search/gui-libraries-0000.json"
       ]
     },
     {
@@ -1462,6 +1463,9 @@
           "start": 0,
           "count": 19
         }
+      ],
+      "searchChunks": [
+        "search/resources-0000.json"
       ],
       "sections": [
         {
@@ -1508,11 +1512,7 @@
           "count": 3,
           "starredCount": 3
         }
-      ],
-      "searchChunks": [
-        "search/resources-0000.json"
       ]
     }
-  ],
-  "searchChunkSize": 10000
+  ]
 }
