@@ -78,7 +78,7 @@ Do not redo completed groundwork unless an audit finds a regression. Verify the 
 - [ ] **Update the GitHub description.** Use: "A searchable, community-curated directory of Rust applications, desktop tools, developer utilities, libraries, and frameworks."
 - [ ] **Set the GitHub website field.** Use https://aabhro.github.io/Rust-Everything/; open it in a clean browser session and confirm the live deployment works first.
 - [ ] **Add repository topics.** Suggested starting set: rust, rust-ecosystem, rust-tools, rust-applications, rust-libraries, developer-tools, curated-list, open-source, awesome-list. Only retain topics that accurately describe the repository.
-- [ ] **Resolve licensing.** Decide the license for the website/source code and the catalogue contributions/data. Review the existing seed-source attribution and the terms of any imported or third-party material. Do not assume that the source catalogue's CC0 status automatically licenses every original contribution in this repository. Record the decision and add the appropriate license files/notices before describing the repository as openly licensed.
+- [ ] **Resolve licensing.** Decision and policy are now documented in this PR: original software/code under MIT ([LICENSE](LICENSE)); original catalogue records and descriptive metadata under CC0 1.0 ([DATA-LICENSE.md](DATA-LICENSE.md)); upstream `awesome-rust` CC0 attribution retained in [SOURCES.md](SOURCES.md); third-party materials retain their own terms. Mark complete after merge and GitHub's license detection is verified.
 - [ ] **Create a GitHub social preview.** Recommended canvas: 1280 × 640. Use Ferris, the project name, and the short positioning line. Keep the typography large, the composition simple, and the image readable at small preview sizes.
 - [ ] **Polish the README above the fold.** Make the purpose, live browser link, scope, and contribution route obvious without scrolling. Keep all entry counts accurate and dated or clearly described as approximate.
 - [ ] **Check the website end-to-end.** Test desktop and mobile layouts, direct section links, navigation, search, filters, theme selection, and the Assistance section. Confirm GitHub links and issue-template links work.
@@ -230,6 +230,14 @@ This section is operational guidance for any future chat, agent, or contributor 
 ## 9. Progress log
 
 Append new entries at the top. Use dates in ISO format (YYYY-MM-DD) and include links wherever possible.
+
+### 2026-12-12 — Licensing decision documented in launch-readiness PR
+
+- Decision: original software/code under MIT; original catalogue records and descriptive metadata under CC0 1.0.
+- Added a code license and separate catalogue-data policy; retained the upstream `awesome-rust` CC0 attribution.
+- Updated the README, contributor guide, and PR template to explain the distinction and obtain contributor acknowledgement.
+- Evidence: changes are proposed in the launch-readiness pull request. The checklist remains open until merge and license detection are verified.
+- Follow-up: after merge, verify GitHub detects MIT and complete repository metadata settings separately.
 
 ### 2026-12-12 — Roadmap created
 
