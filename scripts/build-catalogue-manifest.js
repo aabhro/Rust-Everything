@@ -36,6 +36,7 @@ function cleanDescription(value) {
 function buildCatalogue() {
   const recommendations = JSON.parse(fs.readFileSync(path.join(ROOT, "catalog/recommendations.json"), "utf8"));
   const featured = new Set((recommendations.featured || []).map(normalizeUrl));
+  const newEntries = new Set((recommendations.new || []).map(normalizeUrl));
   const globalSeen = new Set();
   const modules = [];
   const chunkDirectory = path.join(ROOT, "catalog/data");
@@ -117,6 +118,7 @@ function buildCatalogue() {
       );
       const isRecommended = !!recommendationKey && normalizeUrl(recommended[recommendationKey]) === key;
       const isFeatured = featured.has(key);
+      const isNew = newEntries.has(key);
       const index = entries.length;
 
       const record = {
@@ -132,7 +134,8 @@ function buildCatalogue() {
         crate: crateMatch ? cleanDescription(crateMatch[1]) : "",
         crateUrl: crateMatch ? crateMatch[2] : "",
         featured: isFeatured,
-        recommended: isRecommended
+        recommended: isRecommended,
+        isNew
       };
       entries.push(record);
       section.entryCount += 1;
@@ -140,7 +143,8 @@ function buildCatalogue() {
       searchRecords.push([
         record.id, record.name, record.url, record.description, record.type,
         record.section, record.moduleId, record.moduleLabel, record.crate,
-        record.crateUrl, record.featured ? 1 : 0, record.recommended ? 1 : 0
+        record.crateUrl, record.featured ? 1 : 0, record.recommended ? 1 : 0,
+        record.isNew ? 1 : 0
       ]);
     }
 

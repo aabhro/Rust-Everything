@@ -495,12 +495,22 @@
     item.appendChild(marker);
   }
 
+  function appendNewMark(item, entry) {
+    if (!entry.isNew) return;
+    var marker = document.createElement("span");
+    marker.className = "entry-new";
+    marker.setAttribute("aria-label", "New project");
+    marker.textContent = "New";
+    item.appendChild(marker);
+  }
+
   function appendEntry(list, entry) {
     var item = document.createElement("li");
     item.className = "directory-entry";
     if (isStarred(entry)) item.classList.add("is-starred");
 
     appendStarMark(item, entry);
+    appendNewMark(item, entry);
     item.appendChild(createAnchor(entry.name, entry.url, "project-link", true));
 
     if (entry.description) {
@@ -895,7 +905,7 @@
             group: entry.moduleLabel + " / " + entry.section,
             description: entry.description || entry.section,
             icon: entry.featured || entry.recommended ? "star" : "external-link",
-            keywords: [entry.searchText || "", entry.section, entry.moduleLabel, entry.type, entry.crate || ""],
+            keywords: [entry.searchText || "", entry.section, entry.moduleLabel, entry.type, entry.crate || "", entry.isNew ? "new" : ""],
             href: entry.url,
             target: "_blank"
           };
