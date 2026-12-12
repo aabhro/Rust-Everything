@@ -20,6 +20,12 @@ The Windows-focused additions in the catalogue were checked against their reposi
 - [LibreGet](https://github.com/OpenSelena/libreget)
 - [rqbit](https://github.com/ikatson/rqbit)
 
+## Repository contribution policy
+
+Original catalogue records and descriptive metadata newly contributed to this repository are dedicated under [CC0 1.0 Universal](DATA-LICENSE.md). This policy does not transfer rights in third-party descriptions, logos, trademarks, or other assets. Sources and separate licenses must be respected; see [DATA-LICENSE.md](DATA-LICENSE.md).
+
+The original software code is licensed separately under the [MIT License](LICENSE).
+
 ## Important notes
 
 - This repository is a discovery index, not a distribution channel.

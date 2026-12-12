@@ -83,6 +83,8 @@ The initial expansion contains **1,345 unique catalogue records** after duplicat
 
 ## Contributing
 
+See the [project roadmap](ROADMAP.md) for launch priorities, publicity plans, and the ongoing development checklist.
+
 Contributions are welcome. Before adding a project:
 
 1. Confirm that Rust is a meaningful part of the project (primary implementation, core engine or major subsystem).
@@ -95,6 +97,13 @@ Contributions are welcome. Before adding a project:
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the entry format and review checklist.
 
+## Licensing
+
+- **Website and original software code:** [MIT License](LICENSE).
+- **Curated catalogue data:** [CC0 1.0 Universal](DATA-LICENSE.md).
+
+These licenses cover different parts of the repository. Third-party projects retain their own licenses, names, trademarks, and assets. See [SOURCES.md](SOURCES.md) for upstream attribution and provenance.
+
 ## Sources and attribution
 
-The initial large catalogue seed was adapted from [rust-unofficial/awesome-rust](https://github.com/rust-unofficial/awesome-rust), whose list is released under **CC0 1.0 Universal**. Individual project links and their own licenses remain with their respective authors. See [SOURCES.md](SOURCES.md).
+The initial large catalogue seed was adapted from [rust-unofficial/awesome-rust](https://github.com/rust-unofficial/awesome-rust), whose list is released under **CC0 1.0 Universal**. Individual project links and their own licenses remain with their respective authors. See [SOURCES.md](SOURCES.md) and [DATA-LICENSE.md](DATA-LICENSE.md).

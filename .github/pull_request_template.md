@@ -12,6 +12,10 @@ What does this pull request change, and why?
 - [ ] I ran relevant checks, or explained why they could not be run.
 - [ ] I added screenshots for visual changes.
 
+## Contribution license acknowledgement
+
+- [ ] I have the right to submit these changes. I agree that original software/code contributions are provided under the MIT License and original catalogue records/descriptive metadata are dedicated under CC0 1.0, as applicable. Any included third-party material is identified with its source and license.
+
 ## Catalogue checklist
 
 Complete these when adding or removing catalogue records:
