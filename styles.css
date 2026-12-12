@@ -745,3 +745,54 @@ ui-sidebar[collapsed]:not([data-mobile]) {
 }
 .module-retry-button:hover { background: var(--app-hover); }
 @media (max-width: 600px) { .module-heading-count { padding-top: 7px; font-size: 11px; } }
+
+/* Bounded section pages keep entry DOM independent of total catalogue size. */
+.directory-section-count {
+  display: inline-block;
+  margin-left: 9px;
+  color: var(--app-muted);
+  font-size: 11px;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+.section-results { min-width: 0; }
+.section-loading-note {
+  margin: 0 0 10px 27px;
+  color: var(--app-muted);
+  font-size: 12px;
+}
+.section-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 15px 0 3px 27px;
+}
+.section-page-button,
+.section-retry-button {
+  min-height: 32px;
+  padding: 5px 10px;
+  border: 1px solid var(--app-border);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--app-secondary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.section-page-button:hover:not(:disabled),
+.section-retry-button:hover {
+  background: var(--app-hover);
+  color: var(--app-text);
+}
+.section-page-button:disabled { opacity: .42; cursor: not-allowed; }
+.section-page-status {
+  color: var(--app-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.section-retry-button { margin-left: 27px; color: var(--app-text); }
+@media (max-width: 600px) {
+  .section-pagination, .section-loading-note { margin-left: 21px; }
+  .section-retry-button { margin-left: 21px; }
+}

@@ -1,0 +1,42 @@
+name: Validate catalogue
+
+on:
+  pull_request:
+    paths:
+      - "catalog/**"
+      - "scripts/build-catalogue-manifest.js"
+      - "app.js"
+      - "catalog/search-worker.js"
+      - ".github/workflows/validate-catalogue.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "catalog/**"
+      - "scripts/build-catalogue-manifest.js"
+      - "app.js"
+      - "catalog/search-worker.js"
+      - ".github/workflows/validate-catalogue.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check catalog/search-worker.js
+          node --check scripts/build-catalogue-manifest.js
+      - name: Rebuild catalogue data
+        run: node scripts/build-catalogue-manifest.js
+      - name: Ensure generated manifest is committed
+        run: git diff --exit-code -- catalog/manifest.json

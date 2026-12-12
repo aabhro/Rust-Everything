@@ -11,16 +11,23 @@
     { id: "resources", label: "Registries & resources", type: "Registries & resources", file: "catalog/07-registries-resources-and-windows-additions.md" }
   ];
 
+  var PAGE_SIZE = 50;
+
   var STORAGE = { theme: "rust-everything-theme", accent: "rust-everything-accent", guide: "rust-everything-guide-seen" };
   var state = {
     modules: [],
     entries: [],
-    recommendationData: { featured: [], recommended: {} },
-    recommendationPromise: null,
     totalCount: 0,
-    moduleObserver: null,
     cataloguePromise: null,
-    searchPromise: null,
+    sectionObserver: null,
+    sectionTargets: [],
+    sectionTargetMap: new Map(),
+    chunkCache: new Map(),
+    searchWorker: null,
+    searchReady: false,
+    searchRequestId: 0,
+    pendingSearchQuery: "",
+    paletteBaseCommands: [],
     module: null,
     type: "all",
     starredOnly: false,
@@ -182,27 +189,19 @@
     return anchor;
   }
 
-  function sectionHasVisibleEntries(section, query) {
-    if (section.metadataOnly) return state.starredOnly ? section.starredCount > 0 : section.count > 0;
-    if (section.entries.some(function (entry) { return isVisibleEntry(entry, query); })) return true;
-    return section.children.some(function (child) { return sectionHasVisibleEntries(child, query); });
+  function sectionHasVisibleEntries(section) {
+    return state.starredOnly ? section.starredCount > 0 : section.count > 0;
   }
 
     function isStarred(entry) {
     return entry.featured || entry.recommended;
   }
 
-  function isVisibleEntry(entry, query) {
-    if (state.starredOnly && !isStarred(entry)) return false;
-    if (!query) return true;
-    return [entry.name, entry.type, entry.description, entry.section, entry.moduleId]
-      .join(" ").toLowerCase().includes(query);
+  function countVisibleEntries(section) {
+    return state.starredOnly ? section.starredCount : section.count;
   }
-
-  function countVisibleEntries(section, query) {
-    if (section.metadataOnly) return state.starredOnly ? section.starredCount : section.count;
-    var own = section.entries.filter(function (entry) { return isVisibleEntry(entry, query); }).length;
-    return own + section.children.reduce(function (sum, child) { return sum + countVisibleEntries(child, query); }, 0);
+  function sectionEntryCount(section) {
+    return state.starredOnly ? (section.starredIndices || []).length : (section.entryCount || 0);
   }
 
     function treeSectionNode(section) {
@@ -366,46 +365,55 @@
     if (!elements.tree || !elements.directory || elements.directory.hidden) return;
     var targets = elements.directory.querySelectorAll(".directory-module[id], .directory-section[id]");
     if (!targets.length) return;
-
     var marker = Math.max(104, Math.min(160, window.innerHeight * 0.22));
     var active = null;
     targets.forEach(function (target) {
       if (target.getBoundingClientRect().top <= marker) active = target;
     });
-    if (active) {
-      syncTreeActiveNode(active.id);
-    } else if (state.activeTreeId) {
+    if (active) syncTreeActiveNode(active.id);
+    else if (state.activeTreeId) {
       state.activeTreeId = null;
       elements.tree.value = [];
       decorateTreeButtons();
     }
   }
-
   var treeScrollFrame = null;
   function scheduleTreeActiveUpdate() {
     if (treeScrollFrame !== null) return;
     treeScrollFrame = window.requestAnimationFrame(function () {
       treeScrollFrame = null;
       updateTreeActiveFromScroll();
-      if (!("IntersectionObserver" in window)) loadNearbyModules();
+      if (!("IntersectionObserver" in window)) loadNearbySections();
     });
   }
-
-  function findModuleForNode(id) {
-    function contains(sections, targetId) {
-      return sections.some(function (section) { return String(section.id) === String(targetId) || contains(section.children || [], targetId); });
+  function findSectionInTree(sections, targetId) {
+    for (var i = 0; i < sections.length; i++) {
+      var section = sections[i];
+      if (String(section.id) === String(targetId)) return section;
+      var child = findSectionInTree(section.children || [], targetId);
+      if (child) return child;
     }
-    return state.modules.find(function (module) { return String(module.id) === String(id) || contains(module.sections || [], id); }) || null;
+    return null;
+  }
+  function findModuleForNode(id) {
+    return state.modules.find(function (module) {
+      return String(module.id) === String(id) || Boolean(findSectionInTree(module.sections || [], id));
+    }) || null;
   }
   async function navigateTreeNode(id) {
-    var targetId = String(id), module = findModuleForNode(targetId);
+    var targetId = String(id);
+    var module = findModuleForNode(targetId);
     if (!module) return;
+    var section = findSectionInTree(module.sections || [], targetId);
+    if (section && sectionEntryCount(section) > 0 && section.container) {
+      await loadSectionPage(section, module, 0, section.container);
+    }
     if (elements.sidebar.mobile) elements.sidebar.closeMobile();
-    await loadModule(module);
-    if (!module.loaded) return;
     syncTreeActiveNode(targetId);
-    if (window.history && typeof window.history.replaceState === "function") window.history.replaceState(null, "", "#" + targetId);
-    scrollToElement(document.getElementById(targetId) ? targetId : module.id);
+    if (window.history && typeof window.history.replaceState === "function") {
+      window.history.replaceState(null, "", "#" + targetId);
+    }
+    scrollToElement(targetId);
   }
   function loadHashTarget() {
     var targetId = "";
@@ -415,7 +423,13 @@
     var module = findModuleForNode(targetId);
     if (!module) return;
     document.body.classList.add("catalogue-open");
-    loadModule(module).then(function () { if (document.getElementById(targetId)) scrollToElement(targetId); });
+    var section = findSectionInTree(module.sections || [], targetId);
+    var ready = section && sectionEntryCount(section) > 0 && section.container
+      ? loadSectionPage(section, module, 0, section.container)
+      : Promise.resolve();
+    ready.then(function () {
+      if (document.getElementById(targetId)) scrollToElement(targetId);
+    });
   }
 
     function scrollToElement(id) {
@@ -505,11 +519,10 @@
     list.appendChild(item);
   }
 
-  function renderSectionTree(sections, query, module, fragments) {
+  function renderSectionTree(sections, module, fragments) {
     var output = document.createDocumentFragment();
     sections.forEach(function (section) {
-      if (!sectionHasVisibleEntries(section, query)) return;
-
+      if (!sectionHasVisibleEntries(section)) return;
       var block = document.createElement("section");
       block.className = "directory-section depth-" + Math.min(section.depth, 2);
       block.id = section.id;
@@ -517,27 +530,37 @@
       var level = Math.min(5, section.level + 1);
       var heading = document.createElement("h" + level);
       heading.textContent = section.title;
+      var count = document.createElement("span");
+      count.className = "directory-section-count";
+      var visibleCount = countVisibleEntries(section);
+      count.textContent = visibleCount.toLocaleString();
+      count.setAttribute("aria-label", visibleCount.toLocaleString() + " entries");
+      heading.appendChild(count);
       block.appendChild(heading);
 
-      var visibleEntries = section.entries.filter(function (entry) { return isVisibleEntry(entry, query); });
-      var starredEntries = [];
-      var regularEntries = [];
-      visibleEntries.forEach(function (entry) {
-        (isStarred(entry) ? starredEntries : regularEntries).push(entry);
-      });
-      visibleEntries = starredEntries.concat(regularEntries);
-      var total = countVisibleEntries(section, query);
-      fragments.subsections.push({ id: section.id, title: section.title, count: total, depth: section.depth });
+      fragments.subsections.push({ id: section.id, title: section.title, count: visibleCount, depth: section.depth });
 
-      if (visibleEntries.length) {
-        var list = document.createElement("ul");
-        list.className = "directory-list";
-        visibleEntries.forEach(function (entry) { appendEntry(list, entry); });
-        block.appendChild(list);
+      var ownCount = sectionEntryCount(section);
+      if (ownCount > 0) {
+        var container = document.createElement("div");
+        container.className = "section-results";
+        container.dataset.sectionId = section.id;
+        container.setAttribute("aria-live", "polite");
+        var note = document.createElement("p");
+        note.className = "section-loading-note";
+        note.textContent = "Entries load as this section comes into view.";
+        container.appendChild(note);
+        section.container = container;
+        section.module = module;
+        section.loadedPageKey = "";
+        block.dataset.loadSection = section.id;
+        block.appendChild(container);
+        state.sectionTargets.push({ target: block, section: section, module: module, container: container });
+        state.sectionTargetMap.set(section.id, { section: section, module: module, container: container, target: block });
       }
 
       if (section.children.length) {
-        var children = renderSectionTree(section.children, query, module, fragments);
+        var children = renderSectionTree(section.children, module, fragments);
         var inner = document.createElement("div");
         inner.className = "directory-section-inner";
         inner.appendChild(children);
@@ -548,23 +571,24 @@
     return output;
   }
 
-  function renderModule(module, query) {
+  function renderModule(module) {
     var root = document.createElement("section");
     root.className = "directory-module";
     root.id = module.id;
-    var visibleCount = countVisibleEntries({ entries: [], children: module.sections }, query);
-    module.visibleCount = visibleCount;
+    module.visibleCount = state.starredOnly ? module.starredCount : module.count;
+
     var header = document.createElement("div");
     header.className = "module-heading";
     var title = document.createElement("h2");
     title.textContent = module.label;
     var count = document.createElement("span");
     count.className = "module-heading-count";
-    count.textContent = visibleCount.toLocaleString() + (visibleCount === 1 ? " entry" : " entries");
+    count.textContent = module.visibleCount.toLocaleString() + (module.visibleCount === 1 ? " entry" : " entries");
     header.append(title, count);
     root.appendChild(header);
+
     var fragments = { subsections: [] };
-    var body = renderSectionTree(module.sections, query, module, fragments);
+    var body = renderSectionTree(module.sections, module, fragments);
     if (fragments.subsections.length > 1) {
       var nav = document.createElement("nav");
       nav.className = "module-subindex";
@@ -580,62 +604,195 @@
     root.appendChild(body);
     return root;
   }
-  function renderModulePlaceholder(module) {
-    var root = document.createElement("section");
-    root.className = "directory-module directory-module-placeholder";
-    root.id = module.id;
-    root.dataset.moduleId = module.id;
-    root.setAttribute("aria-busy", module.loading ? "true" : "false");
-    var header = document.createElement("div");
-    header.className = "module-heading";
-    var title = document.createElement("h2");
-    title.textContent = module.label;
-    var count = document.createElement("span");
-    count.className = "module-heading-count";
-    count.textContent = module.visibleCount.toLocaleString() + (module.visibleCount === 1 ? " entry" : " entries");
-    header.append(title, count);
-    root.appendChild(header);
-    if (module.error) {
-      var message = document.createElement("p");
-      message.className = "module-load-error";
-      message.textContent = "This section could not be loaded. Check your connection and retry.";
-      var retry = document.createElement("button");
-      retry.className = "module-retry-button";
-      retry.type = "button";
-      retry.textContent = "Retry section";
-      retry.addEventListener("click", function () { loadModule(module); });
-      root.append(message, retry);
-    } else {
-      var note = document.createElement("p");
-      note.className = "module-placeholder-note";
-      note.textContent = module.loading ? "Loading this section…" : "This section loads as you browse.";
-      var skeleton = document.createElement("ui-skeleton");
-      skeleton.className = "module-load-skeleton";
-      skeleton.setAttribute("variant", "text");
-      skeleton.setAttribute("lines", "4");
-      skeleton.setAttribute("label", "Loading " + module.label);
-      root.append(note, skeleton);
+
+  function findChunkForIndex(module, index) {
+    var low = 0, high = module.chunks.length - 1;
+    while (low <= high) {
+      var middle = (low + high) >> 1;
+      var chunk = module.chunks[middle];
+      if (index < chunk.start) high = middle - 1;
+      else if (index >= chunk.start + chunk.count) low = middle + 1;
+      else return chunk;
     }
-    return root;
+    return null;
   }
 
-    function renderModulePlaceholderState(module) {
-    var placeholders = elements.directory.querySelectorAll(".directory-module-placeholder[data-module-id]");
-    for (var i = 0; i < placeholders.length; i++) {
-      if (placeholders[i].dataset.moduleId !== module.id) continue;
-      placeholders[i].replaceWith(module.loaded ? renderModule(module, "") : renderModulePlaceholder(module));
-      scheduleTreeActiveUpdate();
-      return;
+  function loadDataChunk(chunk) {
+    var cached = state.chunkCache.get(chunk.file);
+    if (cached) {
+      state.chunkCache.delete(chunk.file);
+      state.chunkCache.set(chunk.file, cached);
+      return cached;
+    }
+    var promise = fetch(chunk.file, { cache: "force-cache" })
+      .then(function (response) {
+        if (!response.ok) throw new Error(chunk.file + " returned HTTP " + response.status);
+        return response.json();
+      })
+      .catch(function (error) {
+        state.chunkCache.delete(chunk.file);
+        throw error;
+      });
+    state.chunkCache.set(chunk.file, promise);
+    while (state.chunkCache.size > 16) state.chunkCache.delete(state.chunkCache.keys().next().value);
+    return promise;
+  }
+
+  async function fetchEntriesAtOffsets(module, offsets) {
+    var groups = new Map();
+    offsets.forEach(function (offset) {
+      var chunk = findChunkForIndex(module, offset);
+      if (!chunk) throw new Error("No data chunk contains catalogue entry " + offset + ".");
+      if (!groups.has(chunk.file)) groups.set(chunk.file, chunk);
+    });
+    var loaded = new Map();
+    await Promise.all(Array.from(groups.entries()).map(async function (pair) {
+      loaded.set(pair[0], { chunk: pair[1], records: await loadDataChunk(pair[1]) });
+    }));
+    return offsets.map(function (offset) {
+      var chunk = findChunkForIndex(module, offset);
+      var recordSet = loaded.get(chunk.file);
+      return recordSet.records[offset - chunk.start];
+    }).filter(Boolean);
+  }
+
+  function renderSectionPlaceholder(container, message, retry) {
+    container.replaceChildren();
+    var note = document.createElement("p");
+    note.className = "section-loading-note";
+    note.textContent = message;
+    container.appendChild(note);
+    if (retry) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "section-retry-button";
+      button.textContent = "Retry section";
+      button.addEventListener("click", function () {
+        var target = state.sectionTargetMap.get(container.dataset.sectionId);
+        if (target) loadSectionPage(target.section, target.module, 0, target.container, true);
+      });
+      container.appendChild(button);
     }
   }
 
-  function getVisibleModules() {
+  function renderSectionPage(container, entries, section, module, page, totalEntries) {
+    container.replaceChildren();
+    var list = document.createElement("ul");
+    list.className = "directory-list";
+    entries.forEach(function (entry) { appendEntry(list, entry); });
+    container.appendChild(list);
+
+    var totalPages = Math.max(1, Math.ceil(totalEntries / PAGE_SIZE));
+    if (totalPages > 1) {
+      var pagination = document.createElement("nav");
+      pagination.className = "section-pagination";
+      pagination.setAttribute("aria-label", "Pages in " + section.title);
+      var previous = document.createElement("button");
+      previous.type = "button";
+      previous.className = "section-page-button";
+      previous.textContent = "Previous";
+      previous.disabled = page <= 0;
+      previous.addEventListener("click", function () {
+        loadSectionPage(section, module, page - 1, container);
+      });
+      var status = document.createElement("span");
+      status.className = "section-page-status";
+      status.textContent = "Page " + (page + 1).toLocaleString() + " of " + totalPages.toLocaleString();
+      var next = document.createElement("button");
+      next.type = "button";
+      next.className = "section-page-button";
+      next.textContent = "Next";
+      next.disabled = page >= totalPages - 1;
+      next.addEventListener("click", function () {
+        loadSectionPage(section, module, page + 1, container);
+      });
+      pagination.append(previous, status, next);
+      container.appendChild(pagination);
+    }
+  }
+
+  async function loadSectionPage(section, module, page, container, force) {
+    container = container || section.container;
+    if (!container || !container.isConnected) return;
+    var mode = state.starredOnly ? "starred" : "all";
+    var totalEntries = mode === "starred"
+      ? (section.starredIndices || []).length
+      : (section.entryCount || 0);
+    if (!totalEntries) return;
+
+    var totalPages = Math.max(1, Math.ceil(totalEntries / PAGE_SIZE));
+    page = Math.max(0, Math.min(page, totalPages - 1));
+    var pageKey = mode + ":" + page;
+    if (!force && section.loadedPageKey === pageKey) return;
+    if (section.pendingPageKey === pageKey && section.pendingPagePromise && section.pendingContainer === container) {
+      return section.pendingPagePromise;
+    }
+
+    section.pendingPageKey = pageKey;
+    section.pendingContainer = container;
+    section.pageRequestToken = (section.pageRequestToken || 0) + 1;
+    var requestToken = section.pageRequestToken;
+    container.setAttribute("aria-busy", "true");
+    if (force || !container.querySelector(".directory-list")) renderSectionPlaceholder(container, "Loading " + section.title + "…");
+
+    var start = page * PAGE_SIZE;
+    var offsets = mode === "starred"
+      ? (section.starredIndices || []).slice(start, start + PAGE_SIZE)
+      : Array.from({ length: Math.min(PAGE_SIZE, totalEntries - start) }, function (_, index) {
+          return section.entryStart + start + index;
+        });
+
+    section.pendingPagePromise = fetchEntriesAtOffsets(module, offsets).then(function (entries) {
+      if (section.pageRequestToken !== requestToken || !container.isConnected || section.container !== container) return;
+      renderSectionPage(container, entries, section, module, page, totalEntries);
+      section.loadedPageKey = pageKey;
+      container.removeAttribute("aria-busy");
+    }).catch(function (error) {
+      if (section.pageRequestToken !== requestToken || !container.isConnected || section.container !== container) return;
+      renderSectionPlaceholder(container, "Could not load this section: " + error.message, true);
+      container.removeAttribute("aria-busy");
+    }).then(function (result) {
+      if (section.pageRequestToken === requestToken && section.pendingContainer === container) {
+        section.pendingPageKey = "";
+        section.pendingPagePromise = null;
+        section.pendingContainer = null;
+      }
+      return result;
+    });
+    return section.pendingPagePromise;
+  }
+
+  function observeSectionTargets() {
+    if (state.sectionObserver) { state.sectionObserver.disconnect(); state.sectionObserver = null; }
+    if (!state.sectionTargets.length) return;
+    if ("IntersectionObserver" in window) {
+      state.sectionObserver = new IntersectionObserver(function (observations) {
+        observations.forEach(function (observation) {
+          if (!observation.isIntersecting) return;
+          var target = state.sectionTargetMap.get(observation.target.dataset.loadSection);
+          if (!target) return;
+          state.sectionObserver.unobserve(observation.target);
+          loadSectionPage(target.section, target.module, 0, target.container);
+        });
+      }, { rootMargin: "700px 0px 700px 0px", threshold: 0.01 });
+      state.sectionTargets.forEach(function (item) { state.sectionObserver.observe(item.target); });
+    } else loadNearbySections();
+  }
+
+  function loadNearbySections() {
+    state.sectionTargets.forEach(function (item) {
+      var rect = item.target.getBoundingClientRect();
+      if (rect.bottom >= -700 && rect.top <= window.innerHeight + 700) {
+        loadSectionPage(item.section, item.module, 0, item.container);
+      }
+    });
+  }
+
+    function getVisibleModules() {
     return state.modules.filter(function (module) {
       if (state.module && module.id !== state.module) return false;
       if (state.type !== "all" && module.type !== state.type) return false;
-      module.visibleCount = module.loaded
-        ? countVisibleEntries({ entries: [], children: module.sections }, "")
-        : (state.starredOnly ? module.starredCount : module.count);
+      module.visibleCount = state.starredOnly ? module.starredCount : module.count;
       return module.visibleCount > 0;
     });
   }
@@ -646,8 +803,11 @@
     elements.total.textContent = state.totalCount.toLocaleString();
     elements.resultCount.textContent = visibleCount.toLocaleString() + (visibleCount === 1 ? " entry" : " entries");
     elements.directory.replaceChildren();
+    state.sectionTargets = [];
+    state.sectionTargetMap = new Map();
     renderIndex(modules);
     renderTree(modules);
+
     if (!visibleCount) {
       elements.directory.hidden = true;
       elements.empty.hidden = false;
@@ -655,41 +815,14 @@
       elements.directory.hidden = false;
       elements.empty.hidden = true;
       var fragment = document.createDocumentFragment();
-      modules.forEach(function (module) {
-        fragment.appendChild(module.loaded ? renderModule(module, "") : renderModulePlaceholder(module));
-      });
+      modules.forEach(function (module) { fragment.appendChild(renderModule(module)); });
       elements.directory.appendChild(fragment);
-      observeModulePlaceholders();
+      observeSectionTargets();
     }
+
     elements.starredFilter.classList.toggle("is-active", state.starredOnly);
     elements.starredFilter.setAttribute("aria-pressed", String(state.starredOnly));
     scheduleTreeActiveUpdate();
-  }
-  function observeModulePlaceholders() {
-    if (state.moduleObserver) { state.moduleObserver.disconnect(); state.moduleObserver = null; }
-    var placeholders = elements.directory.querySelectorAll(".directory-module-placeholder[data-module-id]");
-    if (!placeholders.length) return;
-    if ("IntersectionObserver" in window) {
-      state.moduleObserver = new IntersectionObserver(function (observations) {
-        observations.forEach(function (observation) {
-          if (!observation.isIntersecting) return;
-          var module = state.modules.find(function (item) { return item.id === observation.target.dataset.moduleId; });
-          state.moduleObserver.unobserve(observation.target);
-          if (module) loadModule(module);
-        });
-      }, { rootMargin: "480px 0px 480px 0px", threshold: 0.01 });
-      placeholders.forEach(function (placeholder) { state.moduleObserver.observe(placeholder); });
-    } else loadNearbyModules();
-  }
-  function loadNearbyModules() {
-    if (!elements.directory || elements.directory.hidden) return;
-    elements.directory.querySelectorAll(".directory-module-placeholder[data-module-id]").forEach(function (placeholder) {
-      var rect = placeholder.getBoundingClientRect();
-      if (rect.bottom >= -480 && rect.top <= window.innerHeight + 480) {
-        var module = state.modules.find(function (item) { return item.id === placeholder.dataset.moduleId; });
-        if (module) loadModule(module);
-      }
-    });
   }
 
     function updateSourceWarning() {
@@ -698,92 +831,8 @@
       elements.warning.textContent = "Some catalogue data could not be loaded: " + state.failures.join("; ");
     } else elements.warning.hidden = true;
   }
-  function loadRecommendations() {
-    if (!state.recommendationPromise) {
-      state.recommendationPromise = fetch("catalog/recommendations.json")
-        .then(function (response) {
-          if (!response.ok) throw new Error("catalog/recommendations.json returned HTTP " + response.status);
-          return response.json();
-        })
-        .catch(function (error) {
-          state.failures.push("Recommendation metadata: " + (error.message || "request failed"));
-          updateSourceWarning();
-          return { featured: [], recommended: {} };
-        });
-    }
-    return state.recommendationPromise;
-  }
-  function applyRecommendations(data, targetModule) {
-    state.recommendationData = data || { featured: [], recommended: {} };
-    var featured = new Set((state.recommendationData.featured || []).map(normalizeUrl));
-    var modules = targetModule ? [targetModule] : state.modules.filter(function (module) { return module.loaded; });
-    modules.forEach(function (module) {
-      var map = state.recommendationData.recommended && state.recommendationData.recommended[module.id]
-        ? state.recommendationData.recommended[module.id] : {};
-      module.entries.forEach(function (entry) {
-        entry.featured = featured.has(normalizeUrl(entry.url));
-        entry.recommended = Object.keys(map).some(function (sectionTitle) {
-          return sectionTitle.toLowerCase() === entry.section.toLowerCase() &&
-            normalizeUrl(map[sectionTitle]) === normalizeUrl(entry.url);
-        });
-      });
-    });
-  }
-  async function loadModule(module, options) {
-    options = options || {};
-    if (!module || module.loaded) return module;
-    if (module.loadingPromise) return module.loadingPromise;
-    module.loading = true;
-    module.error = "";
-    module.loadingPromise = Promise.all([
-      fetch(module.file).then(function (response) {
-        if (!response.ok) throw new Error(module.file + " returned HTTP " + response.status);
-        return response.text();
-      }),
-      loadRecommendations()
-    ]).then(function (results) {
-      var parsed = parseModule(results[0], module);
-      module.sections = parsed.sections;
-      module.entries = parsed.entries;
-      module.loaded = true;
-      module.error = "";
-      applyRecommendations(results[1], module);
-      state.entries = state.modules.reduce(function (all, item) {
-        return item.loaded ? all.concat(item.entries) : all;
-      }, []);
-      updateSourceWarning();
-      return module;
-    }).catch(function (error) {
-      module.error = error && error.message ? error.message : "request failed";
-      var failure = module.file + ": " + module.error;
-      if (state.failures.indexOf(failure) < 0) state.failures.push(failure);
-      updateSourceWarning();
-      return null;
-    }).then(function (result) {
-      module.loading = false;
-      module.loadingPromise = null;
-      if (!options.silent) renderModulePlaceholderState(module);
-      return result;
-    });
-    return module.loadingPromise;
-  }
-  async function ensureAllModulesLoaded() {
-    if (state.cataloguePromise) await state.cataloguePromise;
-    if (!state.modules.length) return;
-    var pending = state.modules.filter(function (module) { return !module.loaded; });
-    var cursor = 0;
-    async function worker() {
-      while (cursor < pending.length) {
-        var module = pending[cursor++];
-        await loadModule(module, { silent: true });
-      }
-    }
-    await Promise.all([worker(), worker()]);
-    renderDirectory();
-  }
 
-    function buildCommands() {
-    if (state.unregisterCommands) state.unregisterCommands();
+  function buildCommands() {
     var commands = [{
       id: "navigate-all", label: "Browse all sections", group: "Navigate",
       description: "Show the full Rust Everything directory", icon: "layout-dashboard",
@@ -820,28 +869,81 @@
         });
       }
       addSectionCommands(module.sections || []);
-      module.entries.forEach(function (entry) {
-        commands.push({
-          id: "project-" + entry.id, label: entry.name,
-          group: module.label + " / " + entry.section,
-          description: entry.description || entry.section,
-          icon: isStarred(entry) ? "star" : "external-link",
-          keywords: [entry.section, module.label, entry.type, entry.crate || ""],
-          href: entry.url, target: "_blank"
-        });
-      });
     });
-    state.unregisterCommands = elements.palette.register(commands);
+    state.paletteBaseCommands = commands;
+    elements.palette.commands = commands;
   }
-  async function openSearch() {
-    if (state.searchPromise) return state.searchPromise;
-    state.searchPromise = ensureAllModulesLoaded().then(function () {
-      buildCommands(); elements.palette.open();
-    }).catch(function (error) {
-      state.failures.push("Search preparation: " + (error.message || "request failed"));
-      updateSourceWarning(); buildCommands(); elements.palette.open();
-    }).then(function (result) { state.searchPromise = null; return result; });
-    return state.searchPromise;
+
+  function ensureSearchWorker() {
+    if (state.searchWorker) return state.searchWorker;
+    try { state.searchWorker = new Worker("catalog/search-worker.js"); }
+    catch (error) {
+      elements.palette.announce("Search could not start in this browser.");
+      return null;
+    }
+    state.searchWorker.addEventListener("message", function (event) {
+      var message = event.data || {};
+      if (message.type === "ready") {
+        state.searchReady = true;
+        if (state.pendingSearchQuery) sendSearchQuery(state.pendingSearchQuery);
+      } else if (message.type === "results") {
+        if (message.requestId !== state.searchRequestId) return;
+        var results = (message.results || []).map(function (entry) {
+          return {
+            id: "project-" + entry.id,
+            label: entry.name,
+            group: entry.moduleLabel + " / " + entry.section,
+            description: entry.description || entry.section,
+            icon: entry.featured || entry.recommended ? "star" : "external-link",
+            keywords: [entry.searchText || "", entry.section, entry.moduleLabel, entry.type, entry.crate || ""],
+            href: entry.url,
+            target: "_blank"
+          };
+        });
+        elements.palette.commands = state.paletteBaseCommands.concat(results);
+        elements.palette.render();
+        elements.palette.announce(results.length.toLocaleString() +
+          (results.length === 1 ? " project found." : " projects found."));
+      } else if (message.type === "error") {
+        elements.palette.announce("Search index could not be loaded. Close and try again.");
+      }
+    });
+    state.searchWorker.addEventListener("error", function () {
+      elements.palette.announce("Search worker failed to start.");
+    });
+    state.searchWorker.postMessage({
+      type: "init",
+      searchFiles: state.modules.reduce(function (files, module) {
+        return files.concat(module.searchChunks || []);
+      }, [])
+    });
+    return state.searchWorker;
+  }
+
+  function sendSearchQuery(query) {
+    if (!state.searchWorker || !state.searchReady) return;
+    state.pendingSearchQuery = query;
+    var requestId = ++state.searchRequestId;
+    state.searchWorker.postMessage({ type: "query", query: query, requestId: requestId });
+  }
+
+  function handlePaletteInput() {
+    var query = elements.palette.input ? elements.palette.input.value.trim() : "";
+    state.pendingSearchQuery = query;
+    if (!query) {
+      state.searchRequestId++;
+      elements.palette.commands = state.paletteBaseCommands;
+      elements.palette.render();
+      return;
+    }
+    ensureSearchWorker();
+    if (state.searchReady) sendSearchQuery(query);
+    else elements.palette.announce("Preparing the search index…");
+  }
+
+  function openSearch() {
+    elements.palette.commands = state.paletteBaseCommands;
+    elements.palette.open();
   }
 
     async function loadCatalogue() {
@@ -851,42 +953,47 @@
     elements.error.hidden = true;
     elements.warning.hidden = true;
     elements.resultCount.textContent = "Loading catalogue index";
-    if (state.moduleObserver) { state.moduleObserver.disconnect(); state.moduleObserver = null; }
+
+    if (state.sectionObserver) { state.sectionObserver.disconnect(); state.sectionObserver = null; }
     try {
-      var response = await fetch("catalog/manifest.json");
+      var response = await fetch("catalog/manifest.json", { cache: "no-cache" });
       if (!response.ok) throw new Error("catalog/manifest.json returned HTTP " + response.status);
       var manifestData = await response.json();
-      if (!manifestData || !Array.isArray(manifestData.modules)) throw new Error("The catalogue manifest is invalid.");
+      if (!manifestData || manifestData.version !== 2 || !Array.isArray(manifestData.modules)) {
+        throw new Error("The catalogue manifest is invalid or outdated. Regenerate it with the catalogue build script.");
+      }
+
       function hydrateSections(sections) {
         return (sections || []).map(function (section) {
           return {
             id: section.id, title: section.title, level: section.level, depth: section.depth,
             count: section.count || 0, starredCount: section.starredCount || 0,
-            metadataOnly: true, entries: [], children: hydrateSections(section.children)
+            entryStart: section.entryStart || 0, entryCount: section.entryCount || 0,
+            starredIndices: section.starredIndices || [], children: hydrateSections(section.children),
+            container: null, loadedPageKey: "", pendingPageKey: "", pendingPagePromise: null,
+            pendingContainer: null, pageRequestToken: 0
           };
         });
       }
-      var manifestById = new Map(manifestData.modules.map(function (module) { return [module.id, module]; }));
-      state.modules = MODULES.map(function (definition) {
-        var metadata = manifestById.get(definition.id);
-        if (!metadata) throw new Error("Missing module metadata for " + definition.id);
+
+      state.modules = manifestData.modules.map(function (metadata) {
         return {
-          id: definition.id, label: definition.label, type: definition.type, file: definition.file,
+          id: metadata.id, label: metadata.label, type: metadata.type,
           count: metadata.count, starredCount: metadata.starredCount || 0,
-          omitUrls: metadata.omitUrls || [], sections: hydrateSections(metadata.sections),
-          entries: [], loaded: false, loading: false, loadingPromise: null, error: "",
-          visibleCount: metadata.count
+          chunks: metadata.chunks || [], searchChunks: metadata.searchChunks || [],
+          sections: hydrateSections(metadata.sections)
         };
       });
-      state.totalCount = Number(manifestData.totalCount) || state.modules.reduce(function (sum, module) { return sum + module.count; }, 0);
+      state.totalCount = Number(manifestData.totalCount) ||
+        state.modules.reduce(function (sum, module) { return sum + module.count; }, 0);
       state.entries = [];
       state.failures = [];
-      state.recommendationData = { featured: [], recommended: {} };
-      state.recommendationPromise = null;
+      state.chunkCache.clear();
       elements.loading.hidden = true;
       buildCommands();
       renderDirectory();
       maybeStartFirstVisitGuide();
+
       var hash = "";
       try { hash = decodeURIComponent(window.location.hash.replace(/^#/, "")); }
       catch (error) { hash = window.location.hash.slice(1); }
@@ -895,8 +1002,12 @@
         loadHashTarget();
       }
     } catch (error) {
-      elements.loading.hidden = true; elements.directory.hidden = true;
-      elements.error.hidden = false; elements.resultCount.textContent = "Unavailable";
+      elements.loading.hidden = true;
+      elements.directory.hidden = true;
+      elements.error.hidden = false;
+      elements.resultCount.textContent = "Unavailable";
+      elements.warning.hidden = false;
+      elements.warning.textContent = error && error.message ? error.message : "The catalogue index could not be loaded.";
     }
   }
 
@@ -1021,7 +1132,7 @@
       state.exploreRequested = true;
       window.location.hash = "catalogue-start";
       window.requestAnimationFrame(function () {
-        observeModulePlaceholders();
+        observeSectionTargets();
         scrollToElement("catalogue-start");
         var start = document.getElementById("catalogue-start");
         if (start) start.focus({ preventScroll: true });
@@ -1030,6 +1141,7 @@
     });
     elements.mobileNav.addEventListener("click", function () { elements.sidebar.openMobile(); });
     elements.searchTrigger.addEventListener("click", openSearch);
+    elements.palette.addEventListener("input", handlePaletteInput);
     document.addEventListener("keydown", function (event) {
       if ((event.ctrlKey || event.metaKey) && event.shiftKey && String(event.key).toLowerCase() === "k") {
         event.preventDefault(); openSearch();
@@ -1041,10 +1153,9 @@
       state.module = null;
       renderDirectory();
     });
-    elements.starredFilter.addEventListener("click", async function () {
-      var next = !state.starredOnly;
-      if (next) await ensureAllModulesLoaded();
-      state.starredOnly = next; renderDirectory();
+    elements.starredFilter.addEventListener("click", function () {
+      state.starredOnly = !state.starredOnly;
+      renderDirectory();
     });
     elements.clearStarred.addEventListener("click", function () {
       state.starredOnly = false;
