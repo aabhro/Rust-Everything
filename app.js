@@ -619,7 +619,17 @@
     return root;
   }
 
-    function getVisibleModules() {
+    function renderModulePlaceholderState(module) {
+    var placeholders = elements.directory.querySelectorAll(".directory-module-placeholder[data-module-id]");
+    for (var i = 0; i < placeholders.length; i++) {
+      if (placeholders[i].dataset.moduleId !== module.id) continue;
+      placeholders[i].replaceWith(module.loaded ? renderModule(module, "") : renderModulePlaceholder(module));
+      scheduleTreeActiveUpdate();
+      return;
+    }
+  }
+
+  function getVisibleModules() {
     return state.modules.filter(function (module) {
       if (state.module && module.id !== state.module) return false;
       if (state.type !== "all" && module.type !== state.type) return false;
@@ -742,18 +752,17 @@
         return item.loaded ? all.concat(item.entries) : all;
       }, []);
       updateSourceWarning();
-      if (!options.silent) renderDirectory();
       return module;
     }).catch(function (error) {
       module.error = error && error.message ? error.message : "request failed";
       var failure = module.file + ": " + module.error;
       if (state.failures.indexOf(failure) < 0) state.failures.push(failure);
       updateSourceWarning();
-      if (!options.silent) renderDirectory();
       return null;
     }).then(function (result) {
       module.loading = false;
       module.loadingPromise = null;
+      if (!options.silent) renderModulePlaceholderState(module);
       return result;
     });
     return module.loadingPromise;
