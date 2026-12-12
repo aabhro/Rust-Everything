@@ -1,0 +1,41 @@
+# Catalogue rendering and scale architecture
+
+## Source of truth
+
+The Markdown files under `catalog/` remain the human-editable source of truth. The browser does not parse those Markdown files.
+
+Before the GitHub Pages artifact is uploaded, `node scripts/build-catalogue-manifest.js` compiles them into:
+
+- `catalog/manifest.json`: module/section hierarchy, stable section IDs, counts, and offsets.
+- `catalog/data/*.json`: ordered data chunks of at most 250 records.
+- `catalog/search-index.json`: compact full-text search records, loaded only when a visitor searches.
+
+Generated data chunks and the search index are build artifacts and are ignored by Git. Do not edit them manually.
+
+## Browser loading model
+
+1. Initial startup downloads only the small manifest. The page can immediately show the catalogue count, module list, subsection navigation, and sidebar tree.
+2. A section's first page is requested when it approaches the viewport or is selected through navigation.
+3. Each visible section renders at most 50 records at a time. Previous/Next replaces that page rather than appending an unbounded list to the DOM.
+4. Data chunks are 250 records each. A small least-recently-used cache keeps recently viewed chunks in memory; the browser's HTTP cache can reuse previously fetched files.
+5. The full search index is loaded lazily inside `catalog/search-worker.js`. Search matching and ranking run away from the main thread; only the top 50 matches are sent back to the command palette.
+
+## Why the runtime remains JavaScript
+
+The performance-critical browser tasks are network scheduling, Web Worker search, and DOM updates. Rust/WASM would not make DOM construction faster because the browser DOM APIs are still called from JavaScript, and it would introduce a separate WASM download and initialization cost. The build-time generator is dependency-free Node.js; it does not run in the browser.
+
+Consider a Rust generator or WASM module only if profiling later identifies catalogue compilation or search scoring as a CPU bottleneck. Do not change languages on principle.
+
+## Scale targets and next thresholds
+
+The design avoids loading all entries or creating one DOM node per catalogue record. With 100,000 entries, the data layer grows by adding more 250-record chunks; the viewer requests only chunks for the sections/pages being read.
+
+Revisit the design when measurements show one of these thresholds:
+- The manifest grows beyond roughly 250 KB. Split section metadata into module-level metadata files.
+- The search index becomes too large for a comfortable first-search download. Split it into versioned module shards or add prefix/token indexes and fetch only relevant shards.
+- The catalogue requires server-side ranking, facets, personalization, or frequent updates. At that point, evaluate a dedicated search service/API rather than adding a backend prematurely.
+- Browser profiling shows the section headings/tree themselves dominate DOM or layout costs. Add windowing to the section outline before considering a full framework rewrite.
+
+## Verification
+
+The build script validates unique URLs, module totals, chunk totals, section totals, and search-index cardinality. The Pages workflow regenerates data from the Markdown sources on every deploy.
