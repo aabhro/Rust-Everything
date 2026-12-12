@@ -1,0 +1,957 @@
+{
+  "version": 1,
+  "totalCount": 1345,
+  "modules": [
+    {
+      "id": "desktop",
+      "label": "Desktop, media & productivity",
+      "type": "Applications",
+      "file": "catalog/01-applications-desktop-and-productivity.md",
+      "count": 397,
+      "starredCount": 18,
+      "omitUrls": [],
+      "sections": [
+        {
+          "id": "desktop-section-1",
+          "title": "General applications",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 93,
+          "starredCount": 3
+        },
+        {
+          "id": "desktop-section-2",
+          "title": "Audio and Music",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 24,
+          "starredCount": 1
+        },
+        {
+          "id": "desktop-section-3",
+          "title": "File manager",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 11,
+          "starredCount": 2
+        },
+        {
+          "id": "desktop-section-4",
+          "title": "Finance",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 9,
+          "starredCount": 1
+        },
+        {
+          "id": "desktop-section-5",
+          "title": "Games",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 30,
+          "starredCount": 1
+        },
+        {
+          "id": "desktop-section-6",
+          "title": "Graphics",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 16,
+          "starredCount": 1
+        },
+        {
+          "id": "desktop-section-7",
+          "title": "Image processing",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 12,
+          "starredCount": 1
+        },
+        {
+          "id": "desktop-section-8",
+          "title": "Productivity",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 76,
+          "starredCount": 2
+        },
+        {
+          "id": "desktop-section-9",
+          "title": "Text editors",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 24,
+          "starredCount": 2
+        },
+        {
+          "id": "desktop-section-10",
+          "title": "Text processing",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 24,
+          "starredCount": 1
+        },
+        {
+          "id": "desktop-section-11",
+          "title": "Utilities",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 63,
+          "starredCount": 2
+        },
+        {
+          "id": "desktop-section-12",
+          "title": "Video",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 15,
+          "starredCount": 1
+        }
+      ]
+    },
+    {
+      "id": "systems",
+      "label": "Systems, security & infrastructure",
+      "type": "Applications",
+      "file": "catalog/02-applications-infrastructure-and-systems.md",
+      "count": 379,
+      "starredCount": 19,
+      "omitUrls": [],
+      "sections": [
+        {
+          "id": "systems-section-1",
+          "title": "Blockchain",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 47,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-section-2",
+          "title": "Database",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 75,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-section-3",
+          "title": "Embedded",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 5,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-section-5",
+          "title": "Industrial automation",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 5,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-section-6",
+          "title": "Message Queue",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 3,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-section-7",
+          "title": "MLOps",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 6,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-section-8",
+          "title": "Observability",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 12,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-section-9",
+          "title": "Operating systems",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 12,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-section-10",
+          "title": "Package Managers",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 4,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-section-11",
+          "title": "Payments",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 1,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-section-12",
+          "title": "Routing protocols",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 2,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-section-13",
+          "title": "Security tools",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 47,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-section-15",
+          "title": "System tools",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 109,
+          "starredCount": 2
+        },
+        {
+          "id": "systems-section-16",
+          "title": "Task scheduling",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 1,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-section-17",
+          "title": "Virtualization",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 7,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-section-18",
+          "title": "Web",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 19,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-section-19",
+          "title": "Web Servers",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 18,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-section-20",
+          "title": "Workflow Automation",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 6,
+          "starredCount": 1
+        }
+      ]
+    },
+    {
+      "id": "development",
+      "label": "Development tools",
+      "type": "Development tools",
+      "file": "catalog/03-development-tools.md",
+      "count": 124,
+      "starredCount": 10,
+      "omitUrls": [],
+      "sections": [
+        {
+          "id": "development-section-1",
+          "title": "General development tools",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 68,
+          "starredCount": 1
+        },
+        {
+          "id": "development-section-2",
+          "title": "Build system",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 12,
+          "starredCount": 1
+        },
+        {
+          "id": "development-section-3",
+          "title": "Debugging",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 2,
+          "starredCount": 1
+        },
+        {
+          "id": "development-section-4",
+          "title": "Deployment",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 2,
+          "starredCount": 1
+        },
+        {
+          "id": "development-section-7",
+          "title": "Formatters",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 5,
+          "starredCount": 1
+        },
+        {
+          "id": "development-section-9",
+          "title": "Profiling",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 9,
+          "starredCount": 1
+        },
+        {
+          "id": "development-section-10",
+          "title": "Services",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 3,
+          "starredCount": 1
+        },
+        {
+          "id": "development-section-11",
+          "title": "Static analysis",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 13,
+          "starredCount": 1
+        },
+        {
+          "id": "development-section-13",
+          "title": "Transpiling",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 6,
+          "starredCount": 1
+        },
+        {
+          "id": "development-section-14",
+          "title": "Tunnel",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 4,
+          "starredCount": 1
+        }
+      ]
+    },
+    {
+      "id": "ai-libraries",
+      "label": "AI, data & computation",
+      "type": "Libraries",
+      "file": "catalog/04-libraries-data-and-ai.md",
+      "count": 160,
+      "starredCount": 18,
+      "omitUrls": [],
+      "sections": [
+        {
+          "id": "ai-libraries-section-1",
+          "title": "General libraries",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 1,
+          "starredCount": 1
+        },
+        {
+          "id": "ai-libraries-section-2",
+          "title": "Artificial Intelligence",
+          "level": 2,
+          "depth": 0,
+          "children": [
+            {
+              "id": "ai-libraries-section-3",
+              "title": "Genetic algorithms",
+              "level": 3,
+              "depth": 1,
+              "children": [],
+              "count": 4,
+              "starredCount": 1
+            },
+            {
+              "id": "ai-libraries-section-4",
+              "title": "Google Gemini",
+              "level": 3,
+              "depth": 1,
+              "children": [],
+              "count": 1,
+              "starredCount": 1
+            },
+            {
+              "id": "ai-libraries-section-5",
+              "title": "Machine learning",
+              "level": 3,
+              "depth": 1,
+              "children": [],
+              "count": 31,
+              "starredCount": 1
+            },
+            {
+              "id": "ai-libraries-section-6",
+              "title": "OpenAI",
+              "level": 3,
+              "depth": 1,
+              "children": [],
+              "count": 11,
+              "starredCount": 1
+            },
+            {
+              "id": "ai-libraries-section-7",
+              "title": "Tooling",
+              "level": 3,
+              "depth": 1,
+              "children": [],
+              "count": 9,
+              "starredCount": 1
+            }
+          ],
+          "count": 56,
+          "starredCount": 5
+        },
+        {
+          "id": "ai-libraries-section-8",
+          "title": "Astronomy",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 4,
+          "starredCount": 1
+        },
+        {
+          "id": "ai-libraries-section-9",
+          "title": "Bioinformatics",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 3,
+          "starredCount": 1
+        },
+        {
+          "id": "ai-libraries-section-10",
+          "title": "Computation",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 13,
+          "starredCount": 1
+        },
+        {
+          "id": "ai-libraries-section-11",
+          "title": "Data processing",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 20,
+          "starredCount": 1
+        },
+        {
+          "id": "ai-libraries-section-12",
+          "title": "Data streaming",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 6,
+          "starredCount": 1
+        },
+        {
+          "id": "ai-libraries-section-13",
+          "title": "Data structures",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 19,
+          "starredCount": 1
+        },
+        {
+          "id": "ai-libraries-section-14",
+          "title": "Data visualization",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 12,
+          "starredCount": 1
+        },
+        {
+          "id": "ai-libraries-section-15",
+          "title": "Database",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 2,
+          "starredCount": 1
+        },
+        {
+          "id": "ai-libraries-section-16",
+          "title": "Date and time",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 7,
+          "starredCount": 1
+        },
+        {
+          "id": "ai-libraries-section-17",
+          "title": "Finance",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 7,
+          "starredCount": 1
+        },
+        {
+          "id": "ai-libraries-section-18",
+          "title": "Geospatial",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 8,
+          "starredCount": 1
+        },
+        {
+          "id": "ai-libraries-section-19",
+          "title": "Graph algorithms",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 2,
+          "starredCount": 1
+        }
+      ]
+    },
+    {
+      "id": "systems-libraries",
+      "label": "Systems & networking",
+      "type": "Libraries",
+      "file": "catalog/05-libraries-systems-and-networking.md",
+      "count": 141,
+      "starredCount": 19,
+      "omitUrls": [],
+      "sections": [
+        {
+          "id": "systems-libraries-section-1",
+          "title": "Asynchronous",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 14,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-libraries-section-2",
+          "title": "Authentication",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 9,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-libraries-section-3",
+          "title": "Automotive",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 5,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-libraries-section-4",
+          "title": "Caching",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 10,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-libraries-section-7",
+          "title": "Compression",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 4,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-libraries-section-8",
+          "title": "Concurrency",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 6,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-libraries-section-9",
+          "title": "Configuration",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 6,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-libraries-section-10",
+          "title": "Cryptography",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 33,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-libraries-section-13",
+          "title": "eBPF",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 2,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-libraries-section-14",
+          "title": "Email",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 17,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-libraries-section-15",
+          "title": "Encoding",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 2,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-libraries-section-18",
+          "title": "Logging",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 8,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-libraries-section-19",
+          "title": "Memory management",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 1,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-libraries-section-21",
+          "title": "Peripherals",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 3,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-libraries-section-23",
+          "title": "Reverse engineering",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 4,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-libraries-section-24",
+          "title": "Simulation",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 2,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-libraries-section-25",
+          "title": "System",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 5,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-libraries-section-26",
+          "title": "Task scheduling",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 2,
+          "starredCount": 1
+        },
+        {
+          "id": "systems-libraries-section-27",
+          "title": "Virtualization",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 8,
+          "starredCount": 1
+        }
+      ]
+    },
+    {
+      "id": "gui-libraries",
+      "label": "GUI, media & text",
+      "type": "Libraries",
+      "file": "catalog/06-libraries-gui-media-and-text.md",
+      "count": 125,
+      "starredCount": 16,
+      "omitUrls": [],
+      "sections": [
+        {
+          "id": "gui-libraries-section-1",
+          "title": "Audio and Music",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 13,
+          "starredCount": 1
+        },
+        {
+          "id": "gui-libraries-section-2",
+          "title": "Game development",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 6,
+          "starredCount": 1
+        },
+        {
+          "id": "gui-libraries-section-3",
+          "title": "Graphics",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 4,
+          "starredCount": 1
+        },
+        {
+          "id": "gui-libraries-section-4",
+          "title": "GUI",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 32,
+          "starredCount": 1
+        },
+        {
+          "id": "gui-libraries-section-5",
+          "title": "Home automation",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 1,
+          "starredCount": 1
+        },
+        {
+          "id": "gui-libraries-section-6",
+          "title": "Image processing",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 10,
+          "starredCount": 1
+        },
+        {
+          "id": "gui-libraries-section-7",
+          "title": "Language specification",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 1,
+          "starredCount": 1
+        },
+        {
+          "id": "gui-libraries-section-8",
+          "title": "Licensing",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 1,
+          "starredCount": 1
+        },
+        {
+          "id": "gui-libraries-section-9",
+          "title": "Macro",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 2,
+          "starredCount": 1
+        },
+        {
+          "id": "gui-libraries-section-10",
+          "title": "Markup language",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 2,
+          "starredCount": 1
+        },
+        {
+          "id": "gui-libraries-section-13",
+          "title": "Scripting",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 18,
+          "starredCount": 1
+        },
+        {
+          "id": "gui-libraries-section-16",
+          "title": "Text processing",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 19,
+          "starredCount": 1
+        },
+        {
+          "id": "gui-libraries-section-17",
+          "title": "Text search",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 9,
+          "starredCount": 1
+        },
+        {
+          "id": "gui-libraries-section-18",
+          "title": "Unsafe",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 1,
+          "starredCount": 1
+        },
+        {
+          "id": "gui-libraries-section-19",
+          "title": "Video",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 5,
+          "starredCount": 1
+        },
+        {
+          "id": "gui-libraries-section-20",
+          "title": "Web programming",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 1,
+          "starredCount": 1
+        }
+      ]
+    },
+    {
+      "id": "resources",
+      "label": "Registries & resources",
+      "type": "Registries & resources",
+      "file": "catalog/07-registries-resources-and-windows-additions.md",
+      "count": 19,
+      "starredCount": 5,
+      "omitUrls": [],
+      "sections": [
+        {
+          "id": "resources-section-1",
+          "title": "Registries",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 5,
+          "starredCount": 1
+        },
+        {
+          "id": "resources-section-2",
+          "title": "Resources",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 11,
+          "starredCount": 1
+        },
+        {
+          "id": "resources-section-3",
+          "title": "Additional Windows-focused projects",
+          "level": 2,
+          "depth": 0,
+          "children": [],
+          "count": 3,
+          "starredCount": 3
+        }
+      ]
+    }
+  ]
+}

@@ -36,6 +36,7 @@ Do not guess platform support, project status, license or feature claims. Link t
 3. Keep the subsection alphabetized where possible.
 4. If it belongs in several sections, add a short cross-reference instead of copying the full entry.
 5. Update the counts in `catalog/README.md` when adding or removing records.
+6. Regenerate the lightweight section index after changing a catalogue module or recommendation metadata: run `node scripts/build-catalogue-manifest.js` and commit the updated `catalog/manifest.json`. Do not edit the generated manifest by hand.
 
 ## Quality checklist
 

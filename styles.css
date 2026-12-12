@@ -731,3 +731,17 @@ ui-sidebar[collapsed]:not([data-mobile]) {
     font-size: 18px;
   }
 }
+
+
+/* Progressive catalogue module loading. */
+.module-heading-count { flex: 0 0 auto; color: var(--app-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.directory-module-placeholder { min-height: 250px; }
+.module-placeholder-note, .module-load-error { margin: 0 0 12px; color: var(--app-muted); font-size: 12px; }
+.module-load-skeleton { display: block; max-width: 720px; padding: 8px 0 20px; }
+.module-retry-button {
+  min-height: 34px; padding: 6px 11px; border: 1px solid var(--app-border);
+  border-radius: 7px; background: transparent; color: var(--app-text);
+  font: inherit; font-size: 12px; cursor: pointer;
+}
+.module-retry-button:hover { background: var(--app-hover); }
+@media (max-width: 600px) { .module-heading-count { padding-top: 7px; font-size: 11px; } }

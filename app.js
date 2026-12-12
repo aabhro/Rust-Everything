@@ -16,6 +16,11 @@
     modules: [],
     entries: [],
     recommendationData: { featured: [], recommended: {} },
+    recommendationPromise: null,
+    totalCount: 0,
+    moduleObserver: null,
+    cataloguePromise: null,
+    searchPromise: null,
     module: null,
     type: "all",
     starredOnly: false,
@@ -79,6 +84,7 @@
     var entries = [];
     var stack = [];
     var seen = new Set();
+    var excluded = new Set((module.omitUrls || []).map(normalizeUrl));
     var sectionIndex = 0;
 
     lines.forEach(function (line) {
@@ -114,7 +120,7 @@
       var descriptionMatch = descriptionTail.match(/^[-–]\s+(.+)$/);
       var description = descriptionMatch ? cleanDescription(descriptionMatch[1]) : "";
       var key = normalizeUrl(url);
-      if (!name || !key || seen.has(key)) return;
+      if (!name || !key || seen.has(key) || excluded.has(key)) return;
       seen.add(key);
 
       if (!stack.length) {
@@ -177,11 +183,12 @@
   }
 
   function sectionHasVisibleEntries(section, query) {
+    if (section.metadataOnly) return state.starredOnly ? section.starredCount > 0 : section.count > 0;
     if (section.entries.some(function (entry) { return isVisibleEntry(entry, query); })) return true;
     return section.children.some(function (child) { return sectionHasVisibleEntries(child, query); });
   }
 
-  function isStarred(entry) {
+    function isStarred(entry) {
     return entry.featured || entry.recommended;
   }
 
@@ -193,11 +200,12 @@
   }
 
   function countVisibleEntries(section, query) {
+    if (section.metadataOnly) return state.starredOnly ? section.starredCount : section.count;
     var own = section.entries.filter(function (entry) { return isVisibleEntry(entry, query); }).length;
     return own + section.children.reduce(function (sum, child) { return sum + countVisibleEntries(child, query); }, 0);
   }
 
-  function treeSectionNode(section) {
+    function treeSectionNode(section) {
     if (!sectionHasVisibleEntries(section, "")) return null;
     return {
       id: section.id,
@@ -379,22 +387,38 @@
     treeScrollFrame = window.requestAnimationFrame(function () {
       treeScrollFrame = null;
       updateTreeActiveFromScroll();
+      if (!("IntersectionObserver" in window)) loadNearbyModules();
     });
   }
 
-  function navigateTreeNode(id) {
-    var found = elements.tree && elements.tree.find(id);
-    var target = document.getElementById(String(id));
-    if (!found || !target) return;
-    syncTreeActiveNode(id);
-    if (window.history && typeof window.history.replaceState === "function") {
-      window.history.replaceState(null, "", "#" + String(id));
+  function findModuleForNode(id) {
+    function contains(sections, targetId) {
+      return sections.some(function (section) { return String(section.id) === String(targetId) || contains(section.children || [], targetId); });
     }
-    scrollToElement(id);
+    return state.modules.find(function (module) { return String(module.id) === String(id) || contains(module.sections || [], id); }) || null;
+  }
+  async function navigateTreeNode(id) {
+    var targetId = String(id), module = findModuleForNode(targetId);
+    if (!module) return;
     if (elements.sidebar.mobile) elements.sidebar.closeMobile();
+    await loadModule(module);
+    if (!module.loaded) return;
+    syncTreeActiveNode(targetId);
+    if (window.history && typeof window.history.replaceState === "function") window.history.replaceState(null, "", "#" + targetId);
+    scrollToElement(document.getElementById(targetId) ? targetId : module.id);
+  }
+  function loadHashTarget() {
+    var targetId = "";
+    try { targetId = decodeURIComponent(window.location.hash.replace(/^#/, "")); }
+    catch (error) { targetId = window.location.hash.slice(1); }
+    if (!targetId || targetId === "catalogue-start") return;
+    var module = findModuleForNode(targetId);
+    if (!module) return;
+    document.body.classList.add("catalogue-open");
+    loadModule(module).then(function () { if (document.getElementById(targetId)) scrollToElement(targetId); });
   }
 
-  function scrollToElement(id) {
+    function scrollToElement(id) {
     var target = document.getElementById(id);
     if (!target) return;
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -528,23 +552,19 @@
     var root = document.createElement("section");
     root.className = "directory-module";
     root.id = module.id;
-
-    var visibleCount = countVisibleEntries(
-      { entries: [], children: module.sections },
-      query
-    );
+    var visibleCount = countVisibleEntries({ entries: [], children: module.sections }, query);
     module.visibleCount = visibleCount;
-
     var header = document.createElement("div");
     header.className = "module-heading";
     var title = document.createElement("h2");
     title.textContent = module.label;
-    header.appendChild(title);
+    var count = document.createElement("span");
+    count.className = "module-heading-count";
+    count.textContent = visibleCount.toLocaleString() + (visibleCount === 1 ? " entry" : " entries");
+    header.append(title, count);
     root.appendChild(header);
-
     var fragments = { subsections: [] };
     var body = renderSectionTree(module.sections, query, module, fragments);
-
     if (fragments.subsections.length > 1) {
       var nav = document.createElement("nav");
       nav.className = "module-subindex";
@@ -557,32 +577,77 @@
       });
       root.appendChild(nav);
     }
-
     root.appendChild(body);
     return root;
   }
+  function renderModulePlaceholder(module) {
+    var root = document.createElement("section");
+    root.className = "directory-module directory-module-placeholder";
+    root.id = module.id;
+    root.dataset.moduleId = module.id;
+    root.setAttribute("aria-busy", module.loading ? "true" : "false");
+    var header = document.createElement("div");
+    header.className = "module-heading";
+    var title = document.createElement("h2");
+    title.textContent = module.label;
+    var count = document.createElement("span");
+    count.className = "module-heading-count";
+    count.textContent = module.visibleCount.toLocaleString() + (module.visibleCount === 1 ? " entry" : " entries");
+    header.append(title, count);
+    root.appendChild(header);
+    if (module.error) {
+      var message = document.createElement("p");
+      message.className = "module-load-error";
+      message.textContent = "This section could not be loaded. Check your connection and retry.";
+      var retry = document.createElement("button");
+      retry.className = "module-retry-button";
+      retry.type = "button";
+      retry.textContent = "Retry section";
+      retry.addEventListener("click", function () { loadModule(module); });
+      root.append(message, retry);
+    } else {
+      var note = document.createElement("p");
+      note.className = "module-placeholder-note";
+      note.textContent = module.loading ? "Loading this section…" : "This section loads as you browse.";
+      var skeleton = document.createElement("ui-skeleton");
+      skeleton.className = "module-load-skeleton";
+      skeleton.setAttribute("variant", "text");
+      skeleton.setAttribute("lines", "4");
+      skeleton.setAttribute("label", "Loading " + module.label);
+      root.append(note, skeleton);
+    }
+    return root;
+  }
+
+    function renderModulePlaceholderState(module) {
+    var placeholders = elements.directory.querySelectorAll(".directory-module-placeholder[data-module-id]");
+    for (var i = 0; i < placeholders.length; i++) {
+      if (placeholders[i].dataset.moduleId !== module.id) continue;
+      placeholders[i].replaceWith(module.loaded ? renderModule(module, "") : renderModulePlaceholder(module));
+      scheduleTreeActiveUpdate();
+      return;
+    }
+  }
 
   function getVisibleModules() {
-    var query = "";
     return state.modules.filter(function (module) {
       if (state.module && module.id !== state.module) return false;
       if (state.type !== "all" && module.type !== state.type) return false;
-      module.visibleCount = countVisibleEntries({ entries: [], children: module.sections }, query);
+      module.visibleCount = module.loaded
+        ? countVisibleEntries({ entries: [], children: module.sections }, "")
+        : (state.starredOnly ? module.starredCount : module.count);
       return module.visibleCount > 0;
     });
   }
 
-  function renderDirectory() {
+    function renderDirectory() {
     var modules = getVisibleModules();
     var visibleCount = modules.reduce(function (sum, module) { return sum + module.visibleCount; }, 0);
-    elements.total.textContent = state.entries.length.toLocaleString();
+    elements.total.textContent = state.totalCount.toLocaleString();
     elements.resultCount.textContent = visibleCount.toLocaleString() + (visibleCount === 1 ? " entry" : " entries");
     elements.directory.replaceChildren();
-
-    var query = "";
     renderIndex(modules);
     renderTree(modules);
-
     if (!visibleCount) {
       elements.directory.hidden = true;
       elements.empty.hidden = false;
@@ -590,22 +655,71 @@
       elements.directory.hidden = false;
       elements.empty.hidden = true;
       var fragment = document.createDocumentFragment();
-      modules.forEach(function (module) { fragment.appendChild(renderModule(module, query)); });
+      modules.forEach(function (module) {
+        fragment.appendChild(module.loaded ? renderModule(module, "") : renderModulePlaceholder(module));
+      });
       elements.directory.appendChild(fragment);
+      observeModulePlaceholders();
     }
-
     elements.starredFilter.classList.toggle("is-active", state.starredOnly);
     elements.starredFilter.setAttribute("aria-pressed", String(state.starredOnly));
     scheduleTreeActiveUpdate();
   }
+  function observeModulePlaceholders() {
+    if (state.moduleObserver) { state.moduleObserver.disconnect(); state.moduleObserver = null; }
+    var placeholders = elements.directory.querySelectorAll(".directory-module-placeholder[data-module-id]");
+    if (!placeholders.length) return;
+    if ("IntersectionObserver" in window) {
+      state.moduleObserver = new IntersectionObserver(function (observations) {
+        observations.forEach(function (observation) {
+          if (!observation.isIntersecting) return;
+          var module = state.modules.find(function (item) { return item.id === observation.target.dataset.moduleId; });
+          state.moduleObserver.unobserve(observation.target);
+          if (module) loadModule(module);
+        });
+      }, { rootMargin: "480px 0px 480px 0px", threshold: 0.01 });
+      placeholders.forEach(function (placeholder) { state.moduleObserver.observe(placeholder); });
+    } else loadNearbyModules();
+  }
+  function loadNearbyModules() {
+    if (!elements.directory || elements.directory.hidden) return;
+    elements.directory.querySelectorAll(".directory-module-placeholder[data-module-id]").forEach(function (placeholder) {
+      var rect = placeholder.getBoundingClientRect();
+      if (rect.bottom >= -480 && rect.top <= window.innerHeight + 480) {
+        var module = state.modules.find(function (item) { return item.id === placeholder.dataset.moduleId; });
+        if (module) loadModule(module);
+      }
+    });
+  }
 
-  function applyRecommendations(data) {
+    function updateSourceWarning() {
+    if (state.failures.length) {
+      elements.warning.hidden = false;
+      elements.warning.textContent = "Some catalogue data could not be loaded: " + state.failures.join("; ");
+    } else elements.warning.hidden = true;
+  }
+  function loadRecommendations() {
+    if (!state.recommendationPromise) {
+      state.recommendationPromise = fetch("catalog/recommendations.json")
+        .then(function (response) {
+          if (!response.ok) throw new Error("catalog/recommendations.json returned HTTP " + response.status);
+          return response.json();
+        })
+        .catch(function (error) {
+          state.failures.push("Recommendation metadata: " + (error.message || "request failed"));
+          updateSourceWarning();
+          return { featured: [], recommended: {} };
+        });
+    }
+    return state.recommendationPromise;
+  }
+  function applyRecommendations(data, targetModule) {
     state.recommendationData = data || { featured: [], recommended: {} };
     var featured = new Set((state.recommendationData.featured || []).map(normalizeUrl));
-    state.modules.forEach(function (module) {
+    var modules = targetModule ? [targetModule] : state.modules.filter(function (module) { return module.loaded; });
+    modules.forEach(function (module) {
       var map = state.recommendationData.recommended && state.recommendationData.recommended[module.id]
-        ? state.recommendationData.recommended[module.id]
-        : {};
+        ? state.recommendationData.recommended[module.id] : {};
       module.entries.forEach(function (entry) {
         entry.featured = featured.has(normalizeUrl(entry.url));
         entry.recommended = Object.keys(map).some(function (sectionTitle) {
@@ -615,183 +729,178 @@
       });
     });
   }
+  async function loadModule(module, options) {
+    options = options || {};
+    if (!module || module.loaded) return module;
+    if (module.loadingPromise) return module.loadingPromise;
+    module.loading = true;
+    module.error = "";
+    module.loadingPromise = Promise.all([
+      fetch(module.file).then(function (response) {
+        if (!response.ok) throw new Error(module.file + " returned HTTP " + response.status);
+        return response.text();
+      }),
+      loadRecommendations()
+    ]).then(function (results) {
+      var parsed = parseModule(results[0], module);
+      module.sections = parsed.sections;
+      module.entries = parsed.entries;
+      module.loaded = true;
+      module.error = "";
+      applyRecommendations(results[1], module);
+      state.entries = state.modules.reduce(function (all, item) {
+        return item.loaded ? all.concat(item.entries) : all;
+      }, []);
+      updateSourceWarning();
+      return module;
+    }).catch(function (error) {
+      module.error = error && error.message ? error.message : "request failed";
+      var failure = module.file + ": " + module.error;
+      if (state.failures.indexOf(failure) < 0) state.failures.push(failure);
+      updateSourceWarning();
+      return null;
+    }).then(function (result) {
+      module.loading = false;
+      module.loadingPromise = null;
+      if (!options.silent) renderModulePlaceholderState(module);
+      return result;
+    });
+    return module.loadingPromise;
+  }
+  async function ensureAllModulesLoaded() {
+    if (state.cataloguePromise) await state.cataloguePromise;
+    if (!state.modules.length) return;
+    var pending = state.modules.filter(function (module) { return !module.loaded; });
+    var cursor = 0;
+    async function worker() {
+      while (cursor < pending.length) {
+        var module = pending[cursor++];
+        await loadModule(module, { silent: true });
+      }
+    }
+    await Promise.all([worker(), worker()]);
+    renderDirectory();
+  }
 
-  function buildCommands() {
+    function buildCommands() {
     if (state.unregisterCommands) state.unregisterCommands();
     var commands = [{
-      id: "navigate-all",
-      label: "Browse all sections",
-      group: "Navigate",
-      description: "Show the full Rust Everything directory",
-      icon: "layout-dashboard",
+      id: "navigate-all", label: "Browse all sections", group: "Navigate",
+      description: "Show the full Rust Everything directory", icon: "layout-dashboard",
       keywords: ["home", "catalogue", "all projects"],
       onSelect: function () {
-        state.module = null;
-        state.type = "all";
-        state.starredOnly = false;
-        elements.typeFilter.value = "all";
-        renderDirectory();
-        scrollToElement("main-content");
+        state.module = null; state.type = "all"; state.starredOnly = false;
+        elements.typeFilter.value = "all"; renderDirectory(); scrollToElement("main-content");
       }
     }, {
-      id: "navigate-starred",
-      label: "Show featured and recommended projects",
-      group: "Navigate",
-      description: "Filter the directory to star-marked picks",
-      icon: "star",
+      id: "navigate-starred", label: "Show featured and recommended projects", group: "Navigate",
+      description: "Filter the directory to star-marked picks", icon: "star",
       keywords: ["star", "featured", "recommended", "best"],
       onSelect: function () {
-        state.module = null;
-        state.type = "all";
-        state.starredOnly = true;
-        elements.typeFilter.value = "all";
-        renderDirectory();
-        scrollToElement("results-title");
+        state.module = null; state.type = "all"; state.starredOnly = true;
+        elements.typeFilter.value = "all"; renderDirectory(); scrollToElement("results-title");
       }
     }];
-
     state.modules.forEach(function (module) {
       commands.push({
-        id: "module-" + module.id,
-        label: module.label,
-        group: "Sections",
-        description: module.entries.length.toLocaleString() + " entries",
-        icon: "folder",
+        id: "module-" + module.id, label: module.label, group: "Sections",
+        description: module.count.toLocaleString() + " entries", icon: "folder",
         keywords: [module.type, "category", "module"],
-        onSelect: function () {
-          state.module = module.id;
-          state.type = "all";
-          state.starredOnly = false;
-          elements.typeFilter.value = "all";
-          renderDirectory();
-          scrollToElement(module.id);
-        }
+        onSelect: function () { navigateTreeNode(module.id); }
       });
-
       function addSectionCommands(sections) {
         sections.forEach(function (section) {
           commands.push({
-            id: "section-" + section.id,
-            label: section.title,
-            group: module.label + " / Subsections",
-            description: module.label,
-            icon: "book-open",
-            keywords: [module.type, module.label, "topic"],
-            onSelect: function () {
-              state.module = module.id;
-              state.type = "all";
-              state.starredOnly = false;
-              elements.typeFilter.value = "all";
-              renderDirectory();
-              scrollToElement(section.id);
-            }
+            id: "section-" + section.id, label: section.title,
+            group: module.label + " / Subsections", description: module.label,
+            icon: "book-open", keywords: [module.type, module.label, "topic"],
+            onSelect: function () { navigateTreeNode(section.id); }
           });
-          addSectionCommands(section.children);
+          addSectionCommands(section.children || []);
         });
       }
-      addSectionCommands(module.sections);
-
+      addSectionCommands(module.sections || []);
       module.entries.forEach(function (entry) {
         commands.push({
-          id: "project-" + entry.id,
-          label: entry.name,
+          id: "project-" + entry.id, label: entry.name,
           group: module.label + " / " + entry.section,
           description: entry.description || entry.section,
           icon: isStarred(entry) ? "star" : "external-link",
           keywords: [entry.section, module.label, entry.type, entry.crate || ""],
-          href: entry.url,
-          target: "_blank"
+          href: entry.url, target: "_blank"
         });
       });
     });
-
     state.unregisterCommands = elements.palette.register(commands);
   }
+  async function openSearch() {
+    if (state.searchPromise) return state.searchPromise;
+    state.searchPromise = ensureAllModulesLoaded().then(function () {
+      buildCommands(); elements.palette.open();
+    }).catch(function (error) {
+      state.failures.push("Search preparation: " + (error.message || "request failed"));
+      updateSourceWarning(); buildCommands(); elements.palette.open();
+    }).then(function (result) { state.searchPromise = null; return result; });
+    return state.searchPromise;
+  }
 
-  async function loadCatalogue() {
+    async function loadCatalogue() {
     elements.loading.hidden = false;
     elements.directory.hidden = true;
     elements.empty.hidden = true;
     elements.error.hidden = true;
     elements.warning.hidden = true;
-    elements.resultCount.textContent = "Loading";
-
-    var results = await Promise.allSettled(MODULES.map(async function (module) {
-      var response = await fetch(module.file, { cache: "no-cache" });
-      if (!response.ok) throw new Error(module.file + " returned HTTP " + response.status);
-      return parseModule(await response.text(), module);
-    }));
-    var recommendationResult = await fetch("catalog/recommendations.json", { cache: "no-cache" })
-      .then(function (response) {
-        if (!response.ok) throw new Error("catalog/recommendations.json returned HTTP " + response.status);
-        return response.json();
-      }).catch(function (error) { return { error: error }; });
-
-    var modules = [];
-    var failures = [];
-    var seen = new Set();
-    results.forEach(function (result, index) {
-      if (result.status !== "fulfilled") {
-        failures.push(MODULES[index].file + ": " + (result.reason && result.reason.message ? result.reason.message : "request failed"));
-        return;
-      }
-      var module = result.value;
-      module.sections.forEach(function (section) {
-        function pruneDuplicates(sectionNode) {
-          sectionNode.entries = sectionNode.entries.filter(function (entry) {
-            var key = normalizeUrl(entry.url);
-            if (seen.has(key)) return false;
-            seen.add(key);
-            return true;
-          });
-          sectionNode.children.forEach(pruneDuplicates);
-        }
-        pruneDuplicates(section);
-      });
-      module.entries = [];
-      function collect(sections) {
-        sections.forEach(function (section) {
-          module.entries.push.apply(module.entries, section.entries);
-          collect(section.children);
+    elements.resultCount.textContent = "Loading catalogue index";
+    if (state.moduleObserver) { state.moduleObserver.disconnect(); state.moduleObserver = null; }
+    try {
+      var response = await fetch("catalog/manifest.json");
+      if (!response.ok) throw new Error("catalog/manifest.json returned HTTP " + response.status);
+      var manifestData = await response.json();
+      if (!manifestData || !Array.isArray(manifestData.modules)) throw new Error("The catalogue manifest is invalid.");
+      function hydrateSections(sections) {
+        return (sections || []).map(function (section) {
+          return {
+            id: section.id, title: section.title, level: section.level, depth: section.depth,
+            count: section.count || 0, starredCount: section.starredCount || 0,
+            metadataOnly: true, entries: [], children: hydrateSections(section.children)
+          };
         });
       }
-      collect(module.sections);
-      modules.push(module);
-    });
-
-    var entries = modules.reduce(function (all, module) { return all.concat(module.entries); }, []);
-    if (!entries.length) {
-      state.modules = [];
+      var manifestById = new Map(manifestData.modules.map(function (module) { return [module.id, module]; }));
+      state.modules = MODULES.map(function (definition) {
+        var metadata = manifestById.get(definition.id);
+        if (!metadata) throw new Error("Missing module metadata for " + definition.id);
+        return {
+          id: definition.id, label: definition.label, type: definition.type, file: definition.file,
+          count: metadata.count, starredCount: metadata.starredCount || 0,
+          omitUrls: metadata.omitUrls || [], sections: hydrateSections(metadata.sections),
+          entries: [], loaded: false, loading: false, loadingPromise: null, error: "",
+          visibleCount: metadata.count
+        };
+      });
+      state.totalCount = Number(manifestData.totalCount) || state.modules.reduce(function (sum, module) { return sum + module.count; }, 0);
       state.entries = [];
+      state.failures = [];
+      state.recommendationData = { featured: [], recommended: {} };
+      state.recommendationPromise = null;
       elements.loading.hidden = true;
-      elements.error.hidden = false;
-      elements.resultCount.textContent = "Unavailable";
-      return;
+      buildCommands();
+      renderDirectory();
+      maybeStartFirstVisitGuide();
+      var hash = "";
+      try { hash = decodeURIComponent(window.location.hash.replace(/^#/, "")); }
+      catch (error) { hash = window.location.hash.slice(1); }
+      if (hash && findModuleForNode(hash)) {
+        document.body.classList.add("catalogue-open");
+        loadHashTarget();
+      }
+    } catch (error) {
+      elements.loading.hidden = true; elements.directory.hidden = true;
+      elements.error.hidden = false; elements.resultCount.textContent = "Unavailable";
     }
-
-    state.modules = modules;
-    state.entries = entries;
-    state.failures = failures;
-    if (recommendationResult.error) {
-      failures.push("Recommendation metadata: " + recommendationResult.error.message);
-    } else {
-      applyRecommendations(recommendationResult);
-    }
-
-    elements.loading.hidden = true;
-    buildCommands();
-    renderDirectory();
-
-    if (failures.length) {
-      elements.warning.hidden = false;
-      elements.warning.textContent = "Loaded " + entries.length.toLocaleString() + " entries. Some optional catalogue data could not be loaded: " + failures.join("; ");
-    } else {
-      elements.warning.hidden = true;
-    }
-    maybeStartFirstVisitGuide();
   }
 
-  function configureGuide() {
+    function configureGuide() {
     elements.tour.steps = [
       {
         selector: "#directory-index-links",
@@ -912,6 +1021,7 @@
       state.exploreRequested = true;
       window.location.hash = "catalogue-start";
       window.requestAnimationFrame(function () {
+        observeModulePlaceholders();
         scrollToElement("catalogue-start");
         var start = document.getElementById("catalogue-start");
         if (start) start.focus({ preventScroll: true });
@@ -919,16 +1029,22 @@
       });
     });
     elements.mobileNav.addEventListener("click", function () { elements.sidebar.openMobile(); });
-    elements.searchTrigger.addEventListener("click", function () { elements.palette.open(); });
+    elements.searchTrigger.addEventListener("click", openSearch);
+    document.addEventListener("keydown", function (event) {
+      if ((event.ctrlKey || event.metaKey) && event.shiftKey && String(event.key).toLowerCase() === "k") {
+        event.preventDefault(); openSearch();
+      }
+    });
     elements.guideTrigger.addEventListener("click", startGuide);
     elements.typeFilter.addEventListener("ui-change", function (event) {
       state.type = event.detail && event.detail.value ? event.detail.value : "all";
       state.module = null;
       renderDirectory();
     });
-    elements.starredFilter.addEventListener("click", function () {
-      state.starredOnly = !state.starredOnly;
-      renderDirectory();
+    elements.starredFilter.addEventListener("click", async function () {
+      var next = !state.starredOnly;
+      if (next) await ensureAllModulesLoaded();
+      state.starredOnly = next; renderDirectory();
     });
     elements.clearStarred.addEventListener("click", function () {
       state.starredOnly = false;
@@ -946,8 +1062,8 @@
     elements.sidebar.addEventListener("ui-toggle", decorateTreeButtons);
     window.addEventListener("scroll", scheduleTreeActiveUpdate, { passive: true });
     window.addEventListener("resize", scheduleTreeActiveUpdate);
-    window.addEventListener("hashchange", scheduleTreeActiveUpdate);
-    elements.retry.addEventListener("click", loadCatalogue);
+    window.addEventListener("hashchange", function () { scheduleTreeActiveUpdate(); loadHashTarget(); });
+    elements.retry.addEventListener("click", function () { state.cataloguePromise = loadCatalogue(); });
     elements.appearanceTrigger.addEventListener("click", function () { elements.drawer.show(); });
     elements.appearanceClose.addEventListener("click", function () { elements.drawer.close("done"); });
     elements.themeSelect.addEventListener("ui-change", function (event) {
@@ -982,12 +1098,7 @@
     configureGuide();
     bindEvents();
     restorePreferences();
-    loadCatalogue().catch(function (error) {
-      elements.loading.hidden = true;
-      elements.directory.hidden = true;
-      elements.error.hidden = false;
-      elements.resultCount.textContent = "Unavailable";
-    });
+    state.cataloguePromise = loadCatalogue();
   }
 
   if (document.readyState === "loading") {
