@@ -203,7 +203,7 @@ function buildCatalogue() {
   process.stdout.write(
     "Built " + totalCount.toLocaleString() + " unique catalogue records in " +
     modules.reduce((sum, module) => sum + module.chunks.length, 0) +
-    " data chunks and one search index.\n"
+    " data chunks and " + modules.reduce((sum, module) => sum + module.searchChunks.length, 0) + " compact search shards.\n"
   );
 }
 
