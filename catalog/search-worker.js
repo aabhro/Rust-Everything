@@ -3,6 +3,7 @@
 
 let records = null;
 let loading = null;
+let latestRequestId = 0;
 
 function loadIndex() {
   if (loading) return loading;
@@ -35,17 +36,24 @@ function scoreRecord(record, terms) {
   return score;
 }
 
-function runSearch(query, requestId) {
+async function runSearch(query, requestId) {
+  latestRequestId = requestId;
   const terms = String(query || "").toLowerCase().trim().split(/\s+/).filter(Boolean);
   if (!terms.length) {
     self.postMessage({ type: "results", requestId: requestId, results: [] });
     return;
   }
   const matches = [];
-  for (const record of records || []) {
-    const score = scoreRecord(record, terms);
-    if (score >= 0) matches.push({ score: score, record: record });
+  const source = records || [];
+  for (let index = 0; index < source.length; index++) {
+    const score = scoreRecord(source[index], terms);
+    if (score >= 0) matches.push({ score: score, record: source[index] });
+    if (index > 0 && index % 4000 === 0) {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      if (requestId !== latestRequestId) return;
+    }
   }
+  if (requestId !== latestRequestId) return;
   matches.sort(function (a, b) {
     return b.score - a.score || a.record.name.localeCompare(b.record.name);
   });
@@ -68,9 +76,10 @@ self.addEventListener("message", async function (event) {
     return;
   }
   if (message.type === "query") {
+    latestRequestId = message.requestId;
     try {
       if (!records) await loadIndex();
-      runSearch(message.query, message.requestId);
+      await runSearch(message.query, message.requestId);
     } catch (error) {
       self.postMessage({ type: "error", requestId: message.requestId, message: error.message || "Search failed." });
     }

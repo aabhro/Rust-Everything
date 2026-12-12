@@ -724,9 +724,14 @@
     page = Math.max(0, Math.min(page, totalPages - 1));
     var pageKey = mode + ":" + page;
     if (!force && section.loadedPageKey === pageKey) return;
-    if (section.pendingPageKey === pageKey && section.pendingPagePromise) return section.pendingPagePromise;
+    if (section.pendingPageKey === pageKey && section.pendingPagePromise && section.pendingContainer === container) {
+      return section.pendingPagePromise;
+    }
 
     section.pendingPageKey = pageKey;
+    section.pendingContainer = container;
+    section.pageRequestToken = (section.pageRequestToken || 0) + 1;
+    var requestToken = section.pageRequestToken;
     container.setAttribute("aria-busy", "true");
     if (force || !container.querySelector(".directory-list")) renderSectionPlaceholder(container, "Loading " + section.title + "…");
 
@@ -738,17 +743,20 @@
         });
 
     section.pendingPagePromise = fetchEntriesAtOffsets(module, offsets).then(function (entries) {
-      if (!container.isConnected || section.container !== container) return;
+      if (section.pageRequestToken !== requestToken || !container.isConnected || section.container !== container) return;
       renderSectionPage(container, entries, section, module, page, totalEntries);
       section.loadedPageKey = pageKey;
       container.removeAttribute("aria-busy");
     }).catch(function (error) {
-      if (!container.isConnected || section.container !== container) return;
+      if (section.pageRequestToken !== requestToken || !container.isConnected || section.container !== container) return;
       renderSectionPlaceholder(container, "Could not load this section: " + error.message, true);
       container.removeAttribute("aria-busy");
     }).then(function (result) {
-      section.pendingPageKey = "";
-      section.pendingPagePromise = null;
+      if (section.pageRequestToken === requestToken && section.pendingContainer === container) {
+        section.pendingPageKey = "";
+        section.pendingPagePromise = null;
+        section.pendingContainer = null;
+      }
       return result;
     });
     return section.pendingPagePromise;
@@ -887,7 +895,7 @@
             group: entry.moduleLabel + " / " + entry.section,
             description: entry.description || entry.section,
             icon: entry.featured || entry.recommended ? "star" : "external-link",
-            keywords: [entry.section, entry.moduleLabel, entry.type, entry.crate || ""],
+            keywords: [entry.searchText || "", entry.section, entry.moduleLabel, entry.type, entry.crate || ""],
             href: entry.url,
             target: "_blank"
           };
@@ -957,7 +965,8 @@
             count: section.count || 0, starredCount: section.starredCount || 0,
             entryStart: section.entryStart || 0, entryCount: section.entryCount || 0,
             starredIndices: section.starredIndices || [], children: hydrateSections(section.children),
-            container: null, loadedPageKey: "", pendingPageKey: "", pendingPagePromise: null
+            container: null, loadedPageKey: "", pendingPageKey: "", pendingPagePromise: null,
+            pendingContainer: null, pageRequestToken: 0
           };
         });
       }

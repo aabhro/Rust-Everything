@@ -38,4 +38,4 @@ Revisit the design when measurements show one of these thresholds:
 
 ## Verification
 
-The build script validates unique URLs, module totals, chunk totals, section totals, and search-index cardinality. The Pages workflow regenerates data from the Markdown sources on every deploy.
+The build script validates unique URLs, module totals, chunk totals, section totals, and search-index cardinality. The single Pages workflow regenerates data from the Markdown sources on every deploy. The obsolete Jekyll deployment workflow is removed to prevent two workflows racing to publish different artifacts.

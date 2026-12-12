@@ -95,7 +95,7 @@ Contributions are welcome. Before adding a project:
 6. Do not claim Windows support unless the project documents it.
 7. Mark projects as archived, deprecated or experimental when known.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the entry format and review checklist.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the entry format and review checklist. The [catalogue architecture](ARCHITECTURE.md) explains how static data is chunked, loaded and searched.
 
 ## Licensing
 
