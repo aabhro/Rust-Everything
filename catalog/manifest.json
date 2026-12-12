@@ -3,13 +3,11 @@
   "totalCount": 1345,
   "chunkSize": 250,
   "sectionPageSize": 50,
-  "searchIndex": "catalog/search-index.json",
   "modules": [
     {
       "id": "desktop",
       "label": "Desktop, media & productivity",
       "type": "Applications",
-      "file": "catalog/01-applications-desktop-and-productivity.md",
       "count": 397,
       "starredCount": 18,
       "chunks": [
@@ -208,7 +206,6 @@
       "id": "systems",
       "label": "Systems, security & infrastructure",
       "type": "Applications",
-      "file": "catalog/02-applications-infrastructure-and-systems.md",
       "count": 379,
       "starredCount": 19,
       "chunks": [
@@ -486,7 +483,6 @@
       "id": "development",
       "label": "Development tools",
       "type": "Development tools",
-      "file": "catalog/03-development-tools.md",
       "count": 124,
       "starredCount": 10,
       "chunks": [
@@ -646,7 +642,6 @@
       "id": "ai-libraries",
       "label": "AI, data & computation",
       "type": "Libraries",
-      "file": "catalog/04-libraries-data-and-ai.md",
       "count": 160,
       "starredCount": 18,
       "chunks": [
@@ -931,7 +926,6 @@
       "id": "systems-libraries",
       "label": "Systems & networking",
       "type": "Libraries",
-      "file": "catalog/05-libraries-systems-and-networking.md",
       "count": 141,
       "starredCount": 19,
       "chunks": [
@@ -1217,7 +1211,6 @@
       "id": "gui-libraries",
       "label": "GUI, media & text",
       "type": "Libraries",
-      "file": "catalog/06-libraries-gui-media-and-text.md",
       "count": 125,
       "starredCount": 16,
       "chunks": [
@@ -1461,7 +1454,6 @@
       "id": "resources",
       "label": "Registries & resources",
       "type": "Registries & resources",
-      "file": "catalog/07-registries-resources-and-windows-additions.md",
       "count": 19,
       "starredCount": 5,
       "chunks": [
