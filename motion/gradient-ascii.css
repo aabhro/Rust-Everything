@@ -1,18 +1,11 @@
-/* Accent-aware ASCII gradient hero. */
+/* Full-bleed Rust-accent ASCII gradient for the landing hero. */
 .hero-gradient {
   position: absolute;
   z-index: 0;
-  top: 50%;
-  left: 50%;
-  width: min(100%, 1120px);
-  height: min(76svh, 740px);
-  min-height: 340px;
+  inset: 0;
   overflow: hidden;
-  transform: translate(-50%, -50%);
-  opacity: .86;
+  opacity: .9;
   pointer-events: none;
-  -webkit-mask-image: radial-gradient(ellipse 72% 68% at 50% 48%, #000 30%, transparent 100%);
-  mask-image: radial-gradient(ellipse 72% 68% at 50% 48%, #000 30%, transparent 100%);
 }
 .gradient-ascii-canvas {
   position: absolute;
@@ -33,7 +26,7 @@
 }
 .hero-gradient.is-fallback::after {
   position: absolute;
-  inset: 20% 0;
+  inset: 8% 0;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -44,14 +37,6 @@
   text-align: center;
   opacity: .24;
   white-space: normal;
-}
-@media (max-width: 680px) {
-  .hero-gradient {
-    width: 112%;
-    height: 62svh;
-    min-height: 280px;
-    opacity: .76;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-gradient { opacity: .64; }

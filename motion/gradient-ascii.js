@@ -852,10 +852,10 @@ const buildAtlas = (gl, characters, fontFamily) => {
       const computed = window.getComputedStyle(root);
       const background = computed.getPropertyValue("--app-bg").trim() || "#0a0a0a";
       const accent = computed.getPropertyValue("--app-accent").trim() || "#C56A3C";
-      const foreground = computed.getPropertyValue("--app-text").trim() || "#f5f5f5";
       const bg = readRgb(background, "#0a0a0a");
       const luminance = (0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2]) / 255;
       const lightMode = luminance > 0.52;
+      const foreground = computed.getPropertyValue("--app-text").trim() || "#f5f5f5";
       return {
         lightMode: lightMode,
         colors: [
@@ -870,23 +870,23 @@ const buildAtlas = (gl, characters, fontFamily) => {
     const palette = getPalette();
     const settings = {
       colors: palette.colors,
-      shape: "horizon",
+      shape: "pinch",
       characters: " .:-=+xX0S8#@",
-      cellSize: 19,
-      density: 0.78,
-      glyphOpacity: 0.78,
-      gradientOpacity: 0.72,
-      glow: 0.13,
-      depthOfField: 0.04,
-      flicker: 0.12,
-      softness: 0.62,
-      scale: 1.04,
-      flow: 0.38,
-      speed: 0.72,
-      grain: 0.025,
+      cellSize: 16,
+      density: 0.8,
+      glyphOpacity: 0.85,
+      gradientOpacity: 0.9,
+      glow: 0.2,
+      depthOfField: 0,
+      flicker: 0.2,
+      softness: 0.5,
+      scale: 1,
+      flow: 0.5,
+      speed: 1,
+      grain: 0.21,
       variation: 0.35,
       mouseInteraction: true,
-      scrambleRadius: 0.09,
+      scrambleRadius: 0.1,
       clickEffect: "wave",
       intro: true,
       lightMode: palette.lightMode,
