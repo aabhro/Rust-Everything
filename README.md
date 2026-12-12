@@ -83,6 +83,8 @@ The initial expansion contains **1,345 unique catalogue records** after duplicat
 
 ## Contributing
 
+See the [project roadmap](ROADMAP.md) for launch priorities, publicity plans, and the ongoing development checklist.
+
 Contributions are welcome. Before adding a project:
 
 1. Confirm that Rust is a meaningful part of the project (primary implementation, core engine or major subsystem).
