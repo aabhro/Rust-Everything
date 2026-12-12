@@ -39,9 +39,12 @@ function buildCatalogue() {
   const globalSeen = new Set();
   const modules = [];
   const chunkDirectory = path.join(ROOT, "catalog/data");
+  const searchDirectory = path.join(ROOT, "catalog/search");
 
   fs.rmSync(chunkDirectory, { recursive: true, force: true });
+  fs.rmSync(searchDirectory, { recursive: true, force: true });
   fs.mkdirSync(chunkDirectory, { recursive: true });
+  fs.mkdirSync(searchDirectory, { recursive: true });
 
   for (const definition of MODULES) {
     const markdown = fs.readFileSync(path.join(ROOT, definition.file), "utf8");
