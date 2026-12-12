@@ -852,17 +852,18 @@ const buildAtlas = (gl, characters, fontFamily) => {
       const computed = window.getComputedStyle(root);
       const background = computed.getPropertyValue("--app-bg").trim() || "#0a0a0a";
       const accent = computed.getPropertyValue("--app-accent").trim() || "#C56A3C";
-      const foreground = computed.getPropertyValue("--app-text").trim() || "#f5f5f5";
       const bg = readRgb(background, "#0a0a0a");
       const luminance = (0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2]) / 255;
       const lightMode = luminance > 0.52;
+      // Lagoon preset: deep blue, clear cyan, and bright tropical teal.
+      // The selected site accent remains present as a restrained final highlight.
       return {
         lightMode: lightMode,
         colors: [
-          mixColor(background, accent, lightMode ? 0.34 : 0.24),
-          accent,
-          mixColor(accent, foreground, 0.48),
-          mixColor(accent, foreground, 0.82)
+          "#1d4ed8",
+          "#0ea5e9",
+          "#2dd4bf",
+          mixColor("#2dd4bf", accent, 0.24)
         ]
       };
     }
