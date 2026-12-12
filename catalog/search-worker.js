@@ -19,6 +19,7 @@ function decodeRecord(row) {
     crateUrl: row[9],
     featured: row[10] === 1,
     recommended: row[11] === 1,
+    isNew: row[12] === 1,
     searchText: [row[1], row[3], row[5], row[7], row[4], row[8]].join(" ").toLowerCase()
   };
 }

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" data-ui-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Private maintainer panel for reviewing Rust Everything project submissions.">
+  <title>Submission review · Rust Everything</title>
+  <link rel="icon" type="image/svg+xml" href="assets/ferris.svg">
+  <link rel="stylesheet" href="motion/tokens.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <main class="admin-shell">
+    <header class="admin-header">
+      <a class="back-link" href="./">← Rust Everything</a>
+      <span class="eyebrow">MAINTAINER WORKSPACE</span>
+      <h1>Submission review</h1>
+      <p>Review community suggestions, process several at once, and manage editorial tags without editing catalogue files by hand.</p>
+    </header>
+
+    <section class="auth-panel" aria-labelledby="auth-title">
+      <div>
+        <h2 id="auth-title">Connect to GitHub Actions</h2>
+        <p>This panel reads public issues. A fine-grained token is only needed to start the review workflow; it stays in this page's memory and is never saved.</p>
+        <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a fine-grained token ↗</a>
+        <p class="hint">Select only <strong>Rust-Everything</strong> and grant <strong>Actions: Read and write</strong>. No Contents or Issues permissions are needed for the token.</p>
+      </div>
+      <label class="token-field">
+        <span>Fine-grained token</span>
+        <input id="github-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" aria-describedby="token-help">
+        <small id="token-help">The token is held in memory only. Refreshing this page clears it.</small>
+      </label>
+      <div class="auth-actions">
+        <button id="connect-button" class="button primary" type="button">Connect</button>
+        <button id="disconnect-button" class="button quiet" type="button" hidden>Disconnect</button>
+        <span id="connection-state" role="status">Not connected</span>
+      </div>
+    </section>
+
+    <section class="queue-section" aria-labelledby="queue-title">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">INCOMING</span>
+          <h2 id="queue-title">Project suggestions</h2>
+          <p id="queue-summary">Loading open suggestions…</p>
+        </div>
+        <button id="refresh-button" class="button quiet" type="button">↻ Refresh</button>
+      </div>
+      <div class="bulk-toolbar">
+        <label class="select-all"><input id="select-all" type="checkbox"> Select all</label>
+        <span id="selected-count">0 selected</span>
+        <div class="bulk-actions">
+          <button id="accept-button" class="button primary" type="button" disabled>Accept selected</button>
+          <button id="decline-button" class="button danger" type="button" disabled>Decline selected</button>
+        </div>
+      </div>
+      <div id="issue-list" class="issue-list" aria-live="polite">
+        <p class="empty-state">Loading suggestions…</p>
+      </div>
+    </section>
+
+    <section class="editorial-panel" aria-labelledby="editorial-title">
+      <span class="eyebrow">EDITORIAL CONTROLS</span>
+      <h2 id="editorial-title">Featured & recommended</h2>
+      <p>Apply a star or a section recommendation to selected submissions, or paste a URL for an existing catalogue entry.</p>
+      <label>
+        <span>Editorial action</span>
+        <select id="editorial-action">
+          <option value="feature">Add Featured star</option>
+          <option value="unfeature">Remove Featured star</option>
+          <option value="recommend">Set Recommended for a section</option>
+          <option value="unrecommend">Remove section recommendation</option>
+        </select>
+      </label>
+      <label>
+        <span>Exact catalogue subsection (for Recommended)</span>
+        <input id="editorial-section" type="text" placeholder="e.g. General applications">
+      </label>
+      <label>
+        <span>Existing project URL (optional)</span>
+        <input id="editorial-url" type="url" placeholder="https://github.com/owner/project">
+      </label>
+      <button id="apply-editorial-button" class="button secondary" type="button">Apply editorial tag</button>
+      <p class="hint">Featured adds a star. Recommended selects the section's single recommended starting point. Both are maintained separately from the temporary New tag.</p>
+    </section>
+
+    <section id="activity-panel" class="activity-panel" aria-live="polite" hidden></section>
+    <footer class="admin-footer">
+      <span>All accepted submissions are staged in a pull request. Nothing writes directly to <code>main</code>.</span>
+      <a href="https://github.com/aabhro/Rust-Everything/actions/workflows/review-submissions.yml" target="_blank" rel="noopener noreferrer">View workflow runs ↗</a>
+    </footer>
+  </main>
+  <script src="admin.js" defer></script>
+</body>
+</html>

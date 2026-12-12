@@ -1,6 +1,7 @@
 ---
 name: Suggest a Rust project
 about: Recommend a Rust-built project for the catalogue
+labels: [project-suggestion, needs-review]
 title: "[Project suggestion] "
 assignees: ""
 ---
@@ -9,7 +10,7 @@ assignees: ""
 
 - **Project name:**
 - **Official project URL:**
-- **Suggested catalogue section:**
+- **Suggested catalogue section:** (use the exact subsection heading; if it appears more than once, prefix it with the catalogue file path and ` :: `)
 - **What Rust is responsible for:**
 - **Supported platforms:** (only list platforms confirmed by official documentation)
 - **Project status:** (experimental, archived, deprecated, or active if known)

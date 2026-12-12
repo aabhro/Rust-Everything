@@ -495,11 +495,21 @@
     item.appendChild(marker);
   }
 
+  function appendNewMark(item, entry) {
+    if (!entry.isNew) return;
+    var marker = document.createElement("span");
+    marker.className = "entry-new";
+    marker.textContent = "New";
+    marker.setAttribute("aria-label", "Recently added project");
+    item.appendChild(marker);
+  }
+
   function appendEntry(list, entry) {
     var item = document.createElement("li");
     item.className = "directory-entry";
     if (isStarred(entry)) item.classList.add("is-starred");
 
+    appendNewMark(item, entry);
     appendStarMark(item, entry);
     item.appendChild(createAnchor(entry.name, entry.url, "project-link", true));
 
