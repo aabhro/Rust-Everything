@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="136" height="44" viewBox="0 0 136 44" role="img" aria-labelledby="title">
+  <title id="title">Project roadmap</title><rect x="1" y="1" width="134" height="42" rx="12" fill="#171513" stroke="#554034" stroke-width="1.4"/>
+  <path d="M15 31V13m0 0 5 3-5 3m0 2 7 4m0 0v-7m0 7 6-3" fill="none" stroke="#C56A3C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="40" y="27.5" fill="#F5F5F5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="600">Roadmap</text>
+</svg>

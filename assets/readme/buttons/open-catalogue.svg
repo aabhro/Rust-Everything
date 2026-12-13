@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="304" height="58" viewBox="0 0 304 58" role="img" aria-labelledby="title desc">
+  <title id="title">Open the interactive catalogue</title><desc id="desc">A rounded rust-orange button with a directory icon and right arrow.</desc>
+  <rect x="1" y="1" width="302" height="56" rx="16" fill="#C56A3C" stroke="#D98A61" stroke-width="1.5"/>
+  <rect x="9" y="9" width="40" height="40" rx="12" fill="#171513" fill-opacity=".12"/>
+  <path d="M18 20h22v17H18zM22 25h14M25 41h8M29 37v4" fill="none" stroke="#171513" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="62" y="35.5" fill="#171513" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700">Open interactive catalogue</text>
+  <path d="M269 29h17m-6-6 6 6-6 6" fill="none" stroke="#171513" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
