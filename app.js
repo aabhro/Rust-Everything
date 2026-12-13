@@ -505,7 +505,7 @@
       if (!platform.pattern.test(source)) return false;
       var match = platform.pattern.exec(source);
       var context = source.slice(Math.max(0, match.index - 24), match.index).toLowerCase();
-      return !/(?:not\s+(?:available|supported)(?:\s+officially)?\s+(?:on|for)|does\s+not\s+support\s+|(?:no|without|except|unsupported|unavailable)\s+(?:officially\s+)?(?:on|for)?\s*)$/.test(context);
+      return !/(?:not\s+(?:available|supported)(?:\s+officially)?\s+(?:on|for)|does\s+not\s+support|(?:no|without|except|unsupported|unavailable)\s+(?:officially\s+)?(?:on|for)?)\s*$/.test(context);
     });
     if (found.length) return found;
     if (/\bcross[- ]platform\b/i.test(source)) {
