@@ -494,14 +494,14 @@
   function getProjectPlatforms(description) {
     var source = String(description || "");
     var definitions = [
-      { id: "windows", label: "Windows", pattern: /\\bwindows\\b/i, icon: "https://www.svgrepo.com/svg/372973/windows", fallback: "monitor" },
-      { id: "linux", label: "Linux", pattern: /\\blinux\\b/i, icon: "https://cdn.simpleicons.org/linux", fallback: "terminal" }
+      { id: "windows", label: "Windows", pattern: /\bwindows\b/i, icon: "https://www.svgrepo.com/svg/372973/windows", fallback: "monitor" },
+      { id: "linux", label: "Linux", pattern: /\blinux\b/i, icon: "https://cdn.simpleicons.org/linux", fallback: "terminal" }
     ];
     return definitions.filter(function (platform) {
       if (!platform.pattern.test(source)) return false;
       var match = platform.pattern.exec(source);
       var context = source.slice(Math.max(0, match.index - 24), match.index).toLowerCase();
-      return !/(?:not\\s+(?:available|supported)(?:\\s+officially)?\\s+(?:on|for)|does\\s+not\\s+support|(?:no|without|except|unsupported|unavailable)\\s+(?:officially\\s+)?(?:on|for)?)\\s*$/.test(context);
+      return !/(?:not\s+(?:available|supported)(?:\s+officially)?\s+(?:on|for)|does\s+not\s+support|(?:no|without|except|unsupported|unavailable)\s+(?:officially\s+)?(?:on|for)?)\s*$/.test(context);
     });
   }
 
@@ -549,7 +549,7 @@
     if (entry.type) details.push("Type: " + entry.type);
     if (entry.section) details.push("Section: " + entry.section);
     if (entry.crate) details.push("Crate: " + entry.crate);
-    return details.join("\\n");
+    return details.join("\n");
   }
 
   function makeShortDescription(value) {
