@@ -7,6 +7,6 @@
 <g filter="url(#drop-shadow)">
 <path d="M13 12.5h17v21H13zM17 18h9M17 22h9" stroke="#F4EAE3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M27 29.5h9M31.5 25v9" stroke="#E6A078" stroke-width="1.9" stroke-linecap="round"/>
-<text x="43" y="17" fill="#E6A078" font-family="Arial, Helvetica, sans-serif" font-size="6.8" font-weight="700" letter-spacing=".8">GROW THE CATALOGUE</text>
-<text x="43" y="32.5" fill="#F5F0EC" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700">Suggest a project</text>
+<text x="43" y="17" fill="#E6A078" font-family="Inter, 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif" font-size="7.1" font-weight="700" letter-spacing=".8">GROW THE CATALOGUE</text>
+<text x="43" y="32.5" fill="#F5F0EC" font-family="Inter, 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="650" letter-spacing="-.1">Suggest a project</text>
 </g></svg>
