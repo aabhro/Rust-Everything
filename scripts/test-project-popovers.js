@@ -6,7 +6,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
-const platformMatch = source.match(/function getProjectPlatforms\\(description\\) \\{[\\s\\S]*?\\n  \\}/);
+const platformMatch = source.match(/function getProjectPlatforms\(description\) \{[\s\S]*?\n  \}/);
 assert.ok(platformMatch, "getProjectPlatforms helper must exist");
 const detect = vm.runInNewContext("(" + platformMatch[0] + ")");
 assert.deepEqual(Array.from(detect("Desktop app for Windows and Linux")).map(p => p.id), ["windows", "linux"]);
@@ -16,16 +16,16 @@ assert.equal(detect("Not available for Windows").length, 0);
 assert.equal(detect("Not supported on Linux").length, 0);
 assert.equal(detect("A server-side library with no desktop UI").length, 0);
 
-const iconsMatch = source.match(/function appendPlatformIcons\\(item, entry\\) \\{[\\s\\S]*?\\n  \\}/);
+const iconsMatch = source.match(/function appendPlatformIcons\(item, entry\) \{[\s\S]*?\n  \}/);
 assert.ok(iconsMatch, "inline platform icon renderer must exist");
-assert.match(iconsMatch[0], /image\\.src = platform\\.icon/);
-assert.match(iconsMatch[0], /addEventListener\\("error"/);
-assert.match(source, /https:\\/\\/www\\.svgrepo\\.com\\/svg\\/372973\\/windows/);
-assert.match(source, /https:\\/\\/cdn\\.simpleicons\\.org\\/linux/);
-assert.match(source, /link\\.setAttribute\\("title", tooltip\\)/);
+assert.match(iconsMatch[0], /image\.src = platform\.icon/);
+assert.match(iconsMatch[0], /addEventListener\("error"/);
+assert.match(source, /https:\/\/www\.svgrepo\.com\/svg\/372973\/windows/);
+assert.match(source, /https:\/\/cdn\.simpleicons\.org\/linux/);
+assert.match(source, /link\.setAttribute\("title", tooltip\)/);
 assert.doesNotMatch(source, /appendProjectPopover|entry-popover/);
 
 const css = fs.readFileSync(path.join(__dirname, "..", "styles.css"), "utf8");
-assert.match(css, /\\.entry-platform-icons/);
-assert.doesNotMatch(css, /\\.entry-popover/);
+assert.match(css, /\.entry-platform-icons/);
+assert.doesNotMatch(css, /\.entry-popover/);
 console.log("Inline platform icon and tooltip tests passed.");
