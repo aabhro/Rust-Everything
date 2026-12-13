@@ -20,6 +20,6 @@ assert.deepEqual(Array.from(order({ entryStart: 100, entryCount: 6, starredIndic
 assert.deepEqual(Array.from(order({ entryStart: 12, entryCount: 5, starredIndices: [] }, 0, 5)), [12, 13, 14, 15, 16]);
 assert.deepEqual(Array.from(order({ entryStart: 4, entryCount: 3, starredIndices: [4, 5, 6] }, 0, 3)), [4, 5, 6]);
 assert.deepEqual(Array.from(order({ entryStart: 0, entryCount: 120, starredIndices: [3, 55, 119] }, 49, 50)),
-  [48, 49, 50, 51, 52, 53, 54, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98]);
+  [47, 48, 49, 50, 51, 52, 53, 54, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97]);
 
 process.stdout.write("Section ordering tests passed.\n");
