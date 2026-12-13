@@ -79,7 +79,7 @@ This is a cross-platform Rust catalogue, not a Windows-only compatibility list.
 
 The files under [catalog/](catalog/README.md) are split by use case so the project can keep growing without turning the root README into a wall of links. Each project should have one primary home. Use cross-links for related sections rather than duplicating entries.
 
-The catalogue contains **1,350 unique records** after duplicate primary links were removed, including the latest additions from the upstream Awesome Rust list. This includes application projects, development tools, libraries, registries and reference resources. See [SOURCES.md](SOURCES.md) for the seed source and attribution.
+The catalogue contains **1,351 unique records** after duplicate primary links were removed, including the latest additions from the upstream Awesome Rust list. This includes application projects, development tools, libraries, registries and reference resources. See [SOURCES.md](SOURCES.md) for the seed source and attribution.
 
 ## Contributing
 
@@ -95,7 +95,7 @@ Contributions are welcome. Before adding a project:
 6. Do not claim Windows support unless the project documents it.
 7. Mark projects as archived, deprecated or experimental when known.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the entry format and review checklist. The [catalogue architecture](ARCHITECTURE.md) explains how static data is chunked, loaded and searched. The [catalogue architecture](ARCHITECTURE.md) explains how static data is chunked, loaded and searched.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the entry format and review checklist. The [catalogue architecture](ARCHITECTURE.md) explains how static data is chunked, loaded and searched.
 
 ## Licensing
 
