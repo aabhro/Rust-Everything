@@ -494,119 +494,62 @@
   function getProjectPlatforms(description) {
     var source = String(description || "");
     var definitions = [
-      { id: "windows", label: "Windows", pattern: /\bwindows\b/i, icon: "https://cdn.simpleicons.org/windows/9CA3AF", fallback: "monitor" },
-      { id: "linux", label: "Linux", pattern: /\blinux\b/i, icon: "https://cdn.simpleicons.org/linux/9CA3AF", fallback: "terminal" },
-      { id: "macos", label: "macOS", pattern: /\bmac\s?os\b|\bmacosx?\b|\bos\s?x\b/i, icon: "https://cdn.simpleicons.org/apple/9CA3AF", fallback: "laptop" },
-      { id: "android", label: "Android", pattern: /\bandroid\b/i, icon: "https://cdn.simpleicons.org/android/9CA3AF", fallback: "smartphone" },
-      { id: "ios", label: "iOS", pattern: /\bios\b/i, icon: "https://cdn.simpleicons.org/apple/9CA3AF", fallback: "smartphone" },
-      { id: "web", label: "Web", pattern: /\bwebassembly\b|\bwasm\b|\bbrowser(?:-based)?\b|\bweb[- ]based\b|\bweb app(?:lication)?\b/i, icon: "" }
+      { id: "windows", label: "Windows", pattern: /\\bwindows\\b/i, icon: "https://www.svgrepo.com/svg/372973/windows", fallback: "monitor" },
+      { id: "linux", label: "Linux", pattern: /\\blinux\\b/i, icon: "https://cdn.simpleicons.org/linux", fallback: "terminal" }
     ];
-    var found = definitions.filter(function (platform) {
+    return definitions.filter(function (platform) {
       if (!platform.pattern.test(source)) return false;
       var match = platform.pattern.exec(source);
       var context = source.slice(Math.max(0, match.index - 24), match.index).toLowerCase();
-      return !/(?:not\s+(?:available|supported)(?:\s+officially)?\s+(?:on|for)|does\s+not\s+support|(?:no|without|except|unsupported|unavailable)\s+(?:officially\s+)?(?:on|for)?)\s*$/.test(context);
+      return !/(?:not\\s+(?:available|supported)(?:\\s+officially)?\\s+(?:on|for)|does\\s+not\\s+support|(?:no|without|except|unsupported|unavailable)\\s+(?:officially\\s+)?(?:on|for)?)\\s*$/.test(context);
     });
-    if (found.length) return found;
-    if (/\bcross[- ]platform\b/i.test(source)) {
-      return [{ id: "cross-platform", label: "Cross-platform", icon: "", generic: true }];
-    }
-    return [];
   }
 
-  function appendProjectPopover(item, entry, link) {
-    var panel = document.createElement("div");
-    panel.className = "entry-popover";
-    panel.id = "project-info-" + entry.id;
-    panel.setAttribute("role", "tooltip");
-    link.setAttribute("aria-describedby", panel.id);
-
-    var heading = document.createElement("div");
-    heading.className = "entry-popover-heading";
-    var name = document.createElement("strong");
-    name.textContent = entry.name;
-    heading.appendChild(name);
-    panel.appendChild(heading);
-
-    var description = document.createElement("p");
-    description.className = "entry-popover-description";
-    description.textContent = entry.description || "No description has been added to the catalogue yet.";
-    panel.appendChild(description);
-
+  function appendPlatformIcons(item, entry) {
     var platforms = getProjectPlatforms(entry.description);
-    var platformRow = document.createElement("div");
-    platformRow.className = "entry-popover-platforms";
-    var platformLabel = document.createElement("span");
-    platformLabel.className = "entry-popover-label";
-    platformLabel.textContent = "Platforms noted";
-    platformRow.appendChild(platformLabel);
-    var platformList = document.createElement("div");
-    platformList.className = "entry-platform-list";
-    if (!platforms.length) {
-      var unknown = document.createElement("span");
-      unknown.className = "entry-platform-unknown";
-      unknown.textContent = "Not specified";
-      platformList.appendChild(unknown);
-    } else {
-      platforms.forEach(function (platform) {
-        var chip = document.createElement("span");
-        chip.className = "entry-platform-chip";
-        if (platform.icon) {
-          var image = document.createElement("img");
-          image.src = platform.icon;
-          image.alt = "";
-          image.loading = "lazy";
-          image.decoding = "async";
-          image.referrerPolicy = "no-referrer";
-          image.addEventListener("error", function () {
-            var fallback = document.createElement("ui-icon");
-            fallback.setAttribute("name", platform.fallback || "monitor");
-            fallback.setAttribute("size", "14");
-            fallback.setAttribute("aria-hidden", "true");
-            if (image.parentNode) image.parentNode.replaceChild(fallback, image);
-          }, { once: true });
-          chip.appendChild(image);
-        } else {
-          var icon = document.createElement("ui-icon");
-          icon.setAttribute("name", platform.generic ? "layers" : "globe");
-          icon.setAttribute("size", "14");
-          icon.setAttribute("aria-hidden", "true");
-          chip.appendChild(icon);
-        }
-        var label = document.createElement("span");
-        label.textContent = platform.label;
-        chip.appendChild(label);
-        platformList.appendChild(chip);
-      });
-    }
-    platformRow.appendChild(platformList);
-    panel.appendChild(platformRow);
+    if (!platforms.length) return;
 
-    var metadata = document.createElement("div");
-    metadata.className = "entry-popover-meta";
-    var category = document.createElement("span");
-    category.textContent = entry.type || "Catalogue entry";
-    metadata.appendChild(category);
-    if (entry.section) {
-      var subsection = document.createElement("span");
-      subsection.textContent = entry.section;
-      metadata.appendChild(subsection);
-    }
-    if (entry.crate) {
-      var crate = document.createElement("span");
-      crate.className = "entry-popover-crate";
-      crate.textContent = "Crate: " + entry.crate;
-      metadata.appendChild(crate);
-    }
-    panel.appendChild(metadata);
-    item.appendChild(panel);
+    var group = document.createElement("span");
+    group.className = "entry-platform-icons";
+    group.setAttribute("aria-label", platforms.map(function (platform) {
+      return platform.label;
+    }).join(" and "));
+
+    platforms.forEach(function (platform) {
+      var image = document.createElement("img");
+      image.src = platform.icon;
+      image.alt = "";
+      image.title = platform.label;
+      image.loading = "lazy";
+      image.decoding = "async";
+      image.referrerPolicy = "no-referrer";
+      image.setAttribute("aria-hidden", "true");
+      image.addEventListener("error", function () {
+        var fallback = document.createElement("ui-icon");
+        fallback.setAttribute("name", platform.fallback);
+        fallback.setAttribute("size", "13");
+        fallback.setAttribute("aria-hidden", "true");
+        if (image.parentNode) image.parentNode.replaceChild(fallback, image);
+      }, { once: true });
+      group.appendChild(image);
+    });
+
+    item.appendChild(group);
   }
 
-  function appendPopoverTag(parent, value) {
-    var tag = document.createElement("span");
-    tag.className = "entry-popover-tag";
-    tag.textContent = value;
-    parent.appendChild(tag);
+  function getProjectTooltip(entry) {
+    var details = [];
+    if (entry.description) details.push(entry.description);
+    var platforms = getProjectPlatforms(entry.description);
+    if (platforms.length) {
+      details.push("Platforms: " + platforms.map(function (platform) {
+        return platform.label;
+      }).join(", "));
+    }
+    if (entry.type) details.push("Type: " + entry.type);
+    if (entry.section) details.push("Section: " + entry.section);
+    if (entry.crate) details.push("Crate: " + entry.crate);
+    return details.join("\\n");
   }
 
   function makeShortDescription(value) {
@@ -653,6 +596,8 @@
 
     appendStarMark(item, entry);
     var link = createAnchor(entry.name, entry.url, "project-link", true);
+    var tooltip = getProjectTooltip(entry);
+    if (tooltip) link.setAttribute("title", tooltip);
     item.appendChild(link);
 
     var summaryText = makeShortDescription(entry.description);
@@ -667,7 +612,7 @@
       item.appendChild(summary);
     }
 
-    appendProjectPopover(item, entry, link);
+    appendPlatformIcons(item, entry);
     list.appendChild(item);
   }
 
