@@ -20,12 +20,13 @@ const iconsMatch = source.match(/function appendPlatformIcons\(item, entry\) \{[
 assert.ok(iconsMatch, "inline platform icon renderer must exist");
 assert.match(iconsMatch[0], /image\.src = platform\.icon/);
 assert.match(iconsMatch[0], /addEventListener\("error"/);
-assert.match(source, /https:\/\/www\.svgrepo\.com\/svg\/372973\/windows/);
-assert.match(source, /https:\/\/cdn\.simpleicons\.org\/linux/);
+assert.ok(source.includes("data:image/svg+xml") && source.includes("%23ffffff"), "Windows SVG must use a white fill");
+assert.ok(source.includes("https://cdn.simpleicons.org/linux/fff"), "Linux Simple Icon must request white");
 assert.match(source, /link\.setAttribute\("title", tooltip\)/);
 assert.doesNotMatch(source, /appendProjectPopover|entry-popover/);
 
 const css = fs.readFileSync(path.join(__dirname, "..", "styles.css"), "utf8");
 assert.match(css, /\.entry-platform-icons/);
+assert.match(css, /color: #fff/);
 assert.doesNotMatch(css, /\.entry-popover/);
 console.log("Inline platform icon and tooltip tests passed.");
