@@ -494,21 +494,21 @@
   function getProjectPlatforms(description) {
     var source = String(description || "");
     var definitions = [
-      { id: "windows", label: "Windows", pattern: /\\bwindows\\b/i, icon: "https://cdn.simpleicons.org/windows/9CA3AF" },
-      { id: "linux", label: "Linux", pattern: /\\blinux\\b/i, icon: "https://cdn.simpleicons.org/linux/9CA3AF" },
-      { id: "macos", label: "macOS", pattern: /\\bmac\\s?os\\b|\\bmacosx?\\b|\\bos\\s?x\\b/i, icon: "https://cdn.simpleicons.org/apple/9CA3AF" },
-      { id: "android", label: "Android", pattern: /\\bandroid\\b/i, icon: "https://cdn.simpleicons.org/android/9CA3AF" },
-      { id: "ios", label: "iOS", pattern: /\\bios\\b/i, icon: "https://cdn.simpleicons.org/ios/9CA3AF" },
-      { id: "web", label: "Web", pattern: /\\bwebassembly\\b|\\bwasm\\b|\\bbrowser(?:-based)?\\b|\\bweb[- ]based\\b|\\bweb app(?:lication)?\\b/i, icon: "" }
+      { id: "windows", label: "Windows", pattern: /\bwindows\b/i, icon: "https://cdn.simpleicons.org/windows/9CA3AF" },
+      { id: "linux", label: "Linux", pattern: /\blinux\b/i, icon: "https://cdn.simpleicons.org/linux/9CA3AF" },
+      { id: "macos", label: "macOS", pattern: /\bmac\s?os\b|\bmacosx?\b|\bos\s?x\b/i, icon: "https://cdn.simpleicons.org/apple/9CA3AF" },
+      { id: "android", label: "Android", pattern: /\bandroid\b/i, icon: "https://cdn.simpleicons.org/android/9CA3AF" },
+      { id: "ios", label: "iOS", pattern: /\bios\b/i, icon: "https://cdn.simpleicons.org/ios/9CA3AF" },
+      { id: "web", label: "Web", pattern: /\bwebassembly\b|\bwasm\b|\bbrowser(?:-based)?\b|\bweb[- ]based\b|\bweb app(?:lication)?\b/i, icon: "" }
     ];
     var found = definitions.filter(function (platform) {
       if (!platform.pattern.test(source)) return false;
       var match = platform.pattern.exec(source);
       var context = source.slice(Math.max(0, match.index - 24), match.index).toLowerCase();
-      return !/(?:not|no|without|except|unsupported|unavailable)\\s+(?:officially\\s+)?(?:for\\s+)?$/.test(context);
+      return !/(?:not|no|without|except|unsupported|unavailable)\s+(?:officially\s+)?(?:for\s+)?$/.test(context);
     });
     if (found.length) return found;
-    if (/\\bcross[- ]platform\\b/i.test(source)) {
+    if (/\bcross[- ]platform\b/i.test(source)) {
       return [{ id: "cross-platform", label: "Cross-platform", icon: "", generic: true }];
     }
     return [];
