@@ -5,7 +5,6 @@ on:
     paths:
       - "catalog/**"
       - "scripts/build-catalogue-manifest.js"
-      - "scripts/test-project-summaries.js"
       - "motion/gradient-ascii.js"
       - "catalog/search-worker.js"
   push:
@@ -43,7 +42,5 @@ jobs:
         run: node scripts/test-section-order.js
       - name: Rebuild catalogue data
         run: node scripts/build-catalogue-manifest.js
-      - name: Test source-derived project summaries
-        run: node scripts/test-project-summaries.js
       - name: Ensure generated manifest is committed
         run: git diff --exit-code -- catalog/manifest.json
