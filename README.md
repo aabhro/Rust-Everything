@@ -56,26 +56,26 @@ The Markdown catalogue is the human-edited source of truth. A small build script
 | <img src="assets/readme/icons/build.svg" width="34" height="34" alt="Build icon"> | [`scripts/`](scripts/) | Dependency-free catalogue generator and validation scripts |
 | <img src="assets/readme/icons/browser.svg" width="34" height="34" alt="Browser icon"> | [`index.html`](index.html), [`app.js`](app.js), [`styles.css`](styles.css), [`motion/`](motion/) | Static browser interface, interaction logic, styling and motion |
 | <img src="assets/readme/icons/search.svg" width="34" height="34" alt="Search icon"> | [`catalog/search-worker.js`](catalog/search-worker.js) | Lazy, worker-based full-catalogue search |
-| <img src="assets/readme/icons/docs.svg" width="34" height="34" alt="Documentation icon"> | [`ARCHITECTURE.md`](ARCHITECTURE.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`ROADMAP.md`](ROADMAP.md) | Technical decisions, contribution rules and ongoing development plan |
+| <img src="assets/readme/icons/docs.svg" width="34" height="34" alt="Documentation icon"> | [`architecture.md`](docs/architecture.md), [`contributing.md`](docs/contributing.md), [`roadmap.md`](docs/roadmap.md) | Technical decisions, contribution rules and ongoing development plan |
 
-At runtime, the browser loads the manifest first, fetches section data as it is needed, and keeps rendered pages bounded. Search is initialized separately in a Web Worker. See [ARCHITECTURE.md](ARCHITECTURE.md) for the loading model and scaling checkpoints.
+At runtime, the browser loads the manifest first, fetches section data as it is needed, and keeps rendered pages bounded. Search is initialized separately in a Web Worker. See [architecture.md](docs/architecture.md) for the loading model and scaling checkpoints.
 
 ## Contributing
 
 Suggestions, corrections and code contributions are welcome. Before adding a project, check that Rust plays a substantial role, use its official URL, write a concise factual description, choose one primary category and avoid duplicates.
 
 <p>
-  <a href="CONTRIBUTING.md"><img src="assets/readme/buttons/contribute.svg" alt="Read the contribution guide" width="156" height="44"></a>
+  <a href="docs/contributing.md"><img src="assets/readme/buttons/contribute.svg" alt="Read the contribution guide" width="156" height="44"></a>
   &nbsp;
-  <a href="https://github.com/aabhro/Rust-Everything/issues/new?template=project_suggestion.md"><img src="assets/readme/buttons/suggest-project.svg" alt="Suggest a project" width="178" height="44"></a>
+  <a href="https://github.com/aabhro/Rust-Everything/issues/new?template=projectSuggestion.md"><img src="assets/readme/buttons/suggest-project.svg" alt="Suggest a project" width="178" height="44"></a>
   &nbsp;
-  <a href="ROADMAP.md"><img src="assets/readme/buttons/roadmap.svg" alt="View the project roadmap" width="136" height="44"></a>
+  <a href="docs/roadmap.md"><img src="assets/readme/buttons/roadmap.svg" alt="View the project roadmap" width="136" height="44"></a>
 </p>
 
 ## Licensing & attribution
 
 - **Website and original software code:** [MIT License](LICENSE).
-- **Original curated catalogue records and descriptive metadata:** [CC0 1.0 Universal](DATA-LICENSE.md).
-- **Upstream source:** the initial catalogue seed was adapted from [rust-unofficial/awesome-rust](https://github.com/rust-unofficial/awesome-rust). Snapshot details and attribution are documented in [SOURCES.md](SOURCES.md).
+- **Original curated catalogue records and descriptive metadata:** [CC0 1.0 Universal](docs/dataLicense.md).
+- **Upstream source:** the initial catalogue seed was adapted from [rust-unofficial/awesome-rust](https://github.com/rust-unofficial/awesome-rust). Snapshot details and attribution are documented in [sources.md](docs/sources.md).
 
 Third-party projects retain their own licenses, trademarks and assets.

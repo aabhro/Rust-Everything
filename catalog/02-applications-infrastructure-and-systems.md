@@ -2,7 +2,7 @@
 
 Infrastructure, databases, networking products, security tools, system utilities, web services and platform projects.
 
-> Imported from the Rust ecosystem index listed in [SOURCES.md](../SOURCES.md). Not every item is a Windows desktop application; check each upstream project's platform support, maintenance status and license.
+> Imported from the Rust ecosystem index listed in [sources.md](../docs/sources.md). Not every item is a Windows desktop application; check each upstream project's platform support, maintenance status and license.
 
 ## Blockchain
 

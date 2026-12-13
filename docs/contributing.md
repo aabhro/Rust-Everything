@@ -31,12 +31,12 @@ Do not guess platform support, project status, license or feature claims. Link t
 
 ## Where to add it
 
-1. Choose the most specific file under `catalog/`.
+1. Choose the most specific file under `../catalog/`.
 2. Place each project in one primary category.
 3. Keep the subsection alphabetized where possible.
 4. If it belongs in several sections, add a short cross-reference instead of copying the full entry.
-5. Update the counts in `catalog/README.md` when adding or removing records.
-6. The GitHub Pages workflow rebuilds the manifest, chunked data files and search index from Markdown before deployment. For local testing, run `node scripts/build-catalogue-manifest.js`. Do not edit generated files under `catalog/data/`, `catalog/search/`, or `catalog/manifest.json` by hand.
+5. Update the counts in `../catalog/README.md` when adding or removing records.
+6. The GitHub Pages workflow rebuilds the manifest, chunked data files and search index from Markdown before deployment. For local testing, run `node ../scripts/build-catalogue-manifest.js`. Do not edit generated files under `../catalog/data/`, `../catalog/search/`, or `../catalog/manifest.json` by hand.
 
 ## Quality checklist
 
@@ -62,7 +62,7 @@ Different parts of this repository use different licenses:
 - **Original catalogue records and descriptive metadata** are dedicated to the public domain under CC0 1.0. By submitting catalogue-data changes, you confirm that you have the right to contribute the material and agree to its release under CC0 1.0.
 - **Third-party text, images, logos, and other assets** are not relicensed by this project. Only include them when their terms permit the intended use, and identify their source and license.
 
-The catalogue policy and exclusions are documented in [DATA-LICENSE.md](DATA-LICENSE.md). The initial CC0 source attribution is preserved in [SOURCES.md](SOURCES.md).
+The catalogue policy and exclusions are documented in [dataLicense.md](dataLicense.md). The initial CC0 source attribution is preserved in [sources.md](sources.md).
 
 Do not submit material you do not have the right to license in this way. If a proposed contribution contains material under different terms, identify those terms in the pull request before submitting it.
 

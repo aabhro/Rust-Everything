@@ -33,4 +33,4 @@ Counts are based on unique primary project/resource links after duplicate-link r
 - **Registries and resources** are discovery or learning destinations, not software projects.
 - Windows compatibility is not implied by inclusion. Check each project's own documentation and release artifacts.
 
-See the root [README](../README.md), [contribution guide](../CONTRIBUTING.md) and [source notes](../SOURCES.md).
+See the root [README](../README.md), [contribution guide](../docs/contributing.md) and [source notes](../docs/sources.md).
