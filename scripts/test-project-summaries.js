@@ -48,10 +48,10 @@ for (const file of files) {
     described += 1;
     const key = summary.toLowerCase();
     const sourceKey = description[1]
-      .replace(/!\\[[^\\]]*\\]\\([^)]+\\)/g, "")
-      .replace(/\\[\\s*\\]/g, "")
+      .replace(/!\[[^\]]*\]\([^)]+\)/g, "")
+      .replace(/\[\s*\]/g, "")
       .replace(/[.!?]+/g, "")
-      .replace(/\\s+/g, " ")
+      .replace(/\s+/g, " ")
       .trim()
       .toLowerCase();
     if (seenSummaries.has(key)) {
