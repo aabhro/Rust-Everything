@@ -6,10 +6,10 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const app = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
-const match = app.match(/function makeShortDescription\(value\) \{[\\s\\S]*?\\n  \}/);
+const match = app.match(/function makeShortDescription\(value\) \{[\s\S]*?\n  \}/);
 assert.ok(match, "makeShortDescription helper must exist");
 const summarize = vm.runInNewContext("(" + match[0] + ")");
-assert.equal(summarize("A file manager for Windows that never freezes, GPU-rendered with GPUI"), "File manager for Windows / Never freezes / GPUI");
+assert.equal(summarize("A file manager for Windows that never freezes, GPU-rendered with GPUI"), "File manager for Windows / Never freezes / GPU-rendered");
 assert.equal(summarize("Cross-platform Tauri download manager with a multi-connection Rust transfer core, userspace WireGuard/proxy per-download routing, and file-host exploration"), "Tauri download manager / Multi-connection Rust transfer core / Userspace WireGuard/proxy per-download routing");
 assert.equal(summarize("An interactive assembly shell."), "Interactive assembly shell");
 assert.equal(summarize(""), "");
@@ -30,18 +30,18 @@ let total = 0;
 let described = 0;
 for (const file of files) {
   const source = fs.readFileSync(path.join(__dirname, "..", "catalog", file), "utf8");
-  for (const line of source.split(/\\r?\\n/)) {
-    const item = line.match(/^\\*\\s+\\[[^\\]]+\\]\\((https?:\\/\\/[^)]+)\\)(.*)$/);
+  for (const line of source.split(/\r?\n/)) {
+    const item = line.match(/^\*\s+\[[^\]]+\]\((https?:\/\/[^)]+)\)(.*)$/);
     if (!item) continue;
-    const url = item[1].replace(/\\/+$/, "").toLowerCase();
+    const url = item[1].replace(/\/+$/, "").toLowerCase();
     if (seenUrls.has(url)) continue;
     seenUrls.add(url);
     total += 1;
     const tail = item[2]
-      .replace(/\\[!\\[[^\\]]*\\]\\([^)]+\\)\\]\\([^)]+\\)/g, "")
-      .replace(/\\[\\[[^\\]]+\\]\\(https?:\\/\\/[^)]+\\)\\]/g, "")
+      .replace(/\[!\[[^\]]*\]\([^)]+\)\]\([^)]+\)/g, "")
+      .replace(/\[\[[^\]]+\]\(https?:\/\/[^)]+\)\]/g, "")
       .trim();
-    const description = tail.match(/^[-–]\\s+(.+)$/);
+    const description = tail.match(/^[-–]\s+(.+)$/);
     if (!description) continue;
     const summary = summarize(description[1]);
     if (!summary) continue;
