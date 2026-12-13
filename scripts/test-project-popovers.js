@@ -18,10 +18,10 @@ assert.equal(detect("A server-side library with no desktop UI").length, 0);
 
 const iconsMatch = source.match(/function appendPlatformIcons\(item, entry\) \{[\s\S]*?\n  \}/);
 assert.ok(iconsMatch, "inline platform icon renderer must exist");
-assert.match(iconsMatch[0], /image\.src = platform\.icon/);
+assert.match(iconsMatch[0], /image\.src = platform\.icon/);\nassert.match(source, /color: #fff/);
 assert.match(iconsMatch[0], /addEventListener\("error"/);
-assert.match(source, /https:\/\/www\.svgrepo\.com\/svg\/372973\/windows/);
-assert.match(source, /https:\/\/cdn\.simpleicons\.org\/linux/);
+assert.match(source, /data:image\\/svg\\+xml,[^"]*%23ffffff/);
+assert.match(source, /https:\/\/cdn\\.simpleicons\\.org\\/linux\\/fff/);
 assert.match(source, /link\.setAttribute\("title", tooltip\)/);
 assert.doesNotMatch(source, /appendProjectPopover|entry-popover/);
 
