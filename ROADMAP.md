@@ -2,7 +2,7 @@
 
 > **Purpose:** This is the project's shared source of truth for launch preparation, publicity, discoverability, and sustainable community growth. Read it before planning promotional or growth work. Keep the checkboxes and progress log current so future contributors and agents can resume without relying on chat history.
 
-**Last reviewed:** 2026-12-12  
+**Last reviewed:** 2026-12-13  
 **Overall status:** Preparation  
 **Primary objective:** Help more people discover, use, improve, and contribute to Rust Everything. Stars are a useful visibility signal, but they are not the only measure of success.
 
@@ -44,18 +44,21 @@ Do not try to win by claiming to be the largest or most complete Rust list. Diff
 
 ## 2. Current baseline
 
-Snapshot captured on **2026-12-12** from the GitHub repository metadata. This is a dated baseline, not a live counter; refresh it during each campaign review.
+Snapshot captured on **2026-12-13** from the GitHub repository metadata and the committed catalogue manifest. This is a dated baseline, not a live counter; refresh it during each campaign review.
 
 | Item | Baseline | Required action |
 |---|---:|---|
 | GitHub stars | 0 | Track growth over time; never solicit artificial stars |
 | Forks | 0 | Track outside reuse and contribution activity |
+| Open issues | 0 | Review new suggestions and bug reports during weekly maintenance |
 | Repository description | "A rust alternative to default apps." | Replace with the broader one-line description above |
 | GitHub website field | Empty | Set to the live catalogue after validating it |
 | Repository topics | None | Add accurate discovery topics |
-| Recognized repository license | None detected | Make and document an explicit licensing decision |
+| Recognized repository license | MIT detected | Keep the code/data licensing distinction documented |
 | Social preview | Not verified | Create and set a branded preview image |
-| Catalogue browser | Published at https://aabhro.github.io/Rust-Everything/ | Recheck deployment and key flows before launch |
+| Catalogue browser | Published at https://aabhro.github.io/Rust-Everything/ | Recheck the live experience and key flows before launch |
+| Committed catalogue manifest | 1,351 unique records across 7 modules | Keep README and catalogue-index counts synchronized with the generated manifest |
+| Latest main-branch checks | Deploy, catalogue validation, and section-order validation passed for `d40f0f3` on 2026-12-13 | Recheck after each relevant change; workflow success is not a substitute for browser QA |
 
 ### Existing groundwork — already present
 
@@ -78,7 +81,7 @@ Do not redo completed groundwork unless an audit finds a regression. Verify the 
 - [ ] **Update the GitHub description.** Use: "A searchable, community-curated directory of Rust applications, desktop tools, developer utilities, libraries, and frameworks."
 - [ ] **Set the GitHub website field.** Use https://aabhro.github.io/Rust-Everything/; open it in a clean browser session and confirm the live deployment works first.
 - [ ] **Add repository topics.** Suggested starting set: rust, rust-ecosystem, rust-tools, rust-applications, rust-libraries, developer-tools, curated-list, open-source, awesome-list. Only retain topics that accurately describe the repository.
-- [ ] **Resolve licensing.** Decision and policy are now documented in this PR: original software/code under MIT ([LICENSE](LICENSE)); original catalogue records and descriptive metadata under CC0 1.0 ([DATA-LICENSE.md](DATA-LICENSE.md)); upstream `awesome-rust` CC0 attribution retained in [SOURCES.md](SOURCES.md); third-party materials retain their own terms. Mark complete after merge and GitHub's license detection is verified.
+- [x] **Resolve licensing.** Merged and verified: original software/code under MIT ([LICENSE](LICENSE)); original catalogue records and descriptive metadata under CC0 1.0 ([DATA-LICENSE.md](DATA-LICENSE.md)); upstream `awesome-rust` CC0 attribution retained in [SOURCES.md](SOURCES.md); third-party materials retain their own terms. GitHub now detects the repository's MIT license.
 - [ ] **Create a GitHub social preview.** Recommended canvas: 1280 × 640. Use Ferris, the project name, and the short positioning line. Keep the typography large, the composition simple, and the image readable at small preview sizes.
 - [ ] **Polish the README above the fold.** Make the purpose, live browser link, scope, and contribution route obvious without scrolling. Keep all entry counts accurate and dated or clearly described as approximate.
 - [ ] **Check the website end-to-end.** Test desktop and mobile layouts, direct section links, navigation, search, filters, theme selection, and the Assistance section. Confirm GitHub links and issue-template links work.
@@ -232,10 +235,12 @@ This section is operational guidance for any future chat, agent, or contributor 
 - [x] Keep Markdown as the human-edited source of truth and compile it at deploy time.
 - [x] Generate compact module/section metadata plus 250-record data chunks.
 - [x] Render bounded 50-record pages per section instead of appending every entry to the DOM.
-- [x] Move global catalogue search into a lazily initialized Web Worker with compact 10,000-record shards and cancellable scans.
+- [x] Move global catalogue search into a lazily initialized Web Worker with compact shards capped at 10,000 records and cancellable scans. The first non-empty query currently loads every module's search shard into the worker.
 - [x] Generate ignored runtime data assets during GitHub Pages deployment.
-- [ ] Measure cold-load requests, manifest size, first-section latency, search-index transfer/parse time, and DOM node counts on real devices.
-- [ ] Measure compact search-shard transfer and parse time at 10k, 50k and 100k synthetic records.
+- [ ] Capture a real-device baseline at the current 1,351-record size: cold first-search transfer bytes/requests, worker fetch and decode time, time to first results, query p50/p95, and memory where available.
+- [ ] Repeat the search benchmark with a deterministic 10,000-record fixture and verify shard generation, cold/warm behavior, and first-query cost.
+- [ ] At 25,000–50,000 records, review the measured cost of loading the complete global index. If it is material, design and benchmark a routing index plus incremental candidate-shard retrieval while preserving global search coverage.
+- [ ] Run a 100,000-record synthetic test before making scale claims. Consider a hosted search service only if measurements or product requirements justify it.
 - [ ] Revisit section metadata sharding if the manifest exceeds approximately 250 KB.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the build/data flow, technology trade-offs, and scale thresholds.
@@ -246,13 +251,13 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the build/data flow, technology trade
 
 Append new entries at the top. Use dates in ISO format (YYYY-MM-DD) and include links wherever possible.
 
-### 2026-12-12 — Licensing decision documented in launch-readiness PR
+### 2026-12-12 — Licensing decision documented and merged
 
 - Decision: original software/code under MIT; original catalogue records and descriptive metadata under CC0 1.0.
 - Added a code license and separate catalogue-data policy; retained the upstream `awesome-rust` CC0 attribution.
 - Updated the README, contributor guide, and PR template to explain the distinction and obtain contributor acknowledgement.
-- Evidence: changes are proposed in the launch-readiness pull request. The checklist remains open until merge and license detection are verified.
-- Follow-up: after merge, verify GitHub detects MIT and complete repository metadata settings separately.
+- Evidence: the default branch contains the MIT [LICENSE](LICENSE), separate [DATA-LICENSE.md](DATA-LICENSE.md), contribution policy, and retained upstream attribution. GitHub repository metadata reports the recognized MIT license.
+- Follow-up: complete repository description, website, topics, and social-preview settings separately.
 
 ### 2026-12-12 — Roadmap created
 
