@@ -494,8 +494,8 @@
   function getProjectPlatforms(description) {
     var source = String(description || "");
     var definitions = [
-      { id: "windows", label: "Windows", pattern: /\bwindows\b/i, icon: "https://www.svgrepo.com/svg/372973/windows", fallback: "monitor" },
-      { id: "linux", label: "Linux", pattern: /\blinux\b/i, icon: "https://cdn.simpleicons.org/linux", fallback: "terminal" }
+      { id: "windows", label: "Windows", pattern: /\bwindows\b/i, icon: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F/1999/xlink%22%20width%3D%22800px%22%20height%3D%22800px%22%20viewBox%3D%220%200%2032%2032%22%20version%3D%221.1%22%3E%0A%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M13.821%2015.761h-9.038v-7.747l9.038-1.291zM27.217%2015.761h-12.185v-9.198l12.185-1.777zM13.821%2016.81h-9.038v7.747l9.038%201.291zM27.217%2016.81h-12.185v9.198l12.185%201.777z%22%2F%3E%0A%3C%2Fsvg%3E", fallback: "monitor" },
+      { id: "linux", label: "Linux", pattern: /\blinux\b/i, icon: "https://cdn.simpleicons.org/linux/fff", fallback: "terminal" }
     ];
     return definitions.filter(function (platform) {
       if (!platform.pattern.test(source)) return false;
