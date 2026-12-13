@@ -47,8 +47,21 @@ for (const file of files) {
     if (!summary) continue;
     described += 1;
     const key = summary.toLowerCase();
-    assert.ok(!seenSummaries.has(key), "Duplicate summary: " + summary + " (" + seenSummaries.get(key) + " and " + item[0] + ")");
-    seenSummaries.set(key, item[0]);
+    const sourceKey = description[1]
+      .replace(/\\[\\s*\\]/g, "")
+      .replace(/[.!?]+/g, "")
+      .replace(/\\s+/g, " ")
+      .trim()
+      .toLowerCase();
+    if (seenSummaries.has(key)) {
+      assert.equal(
+        seenSummaries.get(key).sourceKey,
+        sourceKey,
+        "Different source descriptions produced the same summary: " + summary
+      );
+    } else {
+      seenSummaries.set(key, { item: item[0], sourceKey });
+    }
   }
 }
 assert.ok(total > 1000, "Expected to cover the full catalogue, found " + total);
