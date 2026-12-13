@@ -849,7 +849,7 @@ ui-sidebar[collapsed]:not([data-mobile]) {
   width: 14px;
   height: 14px;
   object-fit: contain;
-  color: var(--app-muted);
+  color: #fff;
   vertical-align: middle;
 }
 /* Compact source-derived feature summaries stay beside each catalogue link. */
