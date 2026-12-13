@@ -5,10 +5,8 @@ on:
     paths:
       - "catalog/**"
       - "scripts/build-catalogue-manifest.js"
-      - "app.js"
       - "motion/gradient-ascii.js"
       - "catalog/search-worker.js"
-      - ".github/workflows/validate-catalogue.yml"
   push:
     branches:
       - main
@@ -39,6 +37,9 @@ jobs:
           node --check motion/gradient-ascii.js
           node --check catalog/search-worker.js
           node --check scripts/build-catalogue-manifest.js
+          node --check scripts/test-section-order.js
+      - name: Test section display ordering
+        run: node scripts/test-section-order.js
       - name: Rebuild catalogue data
         run: node scripts/build-catalogue-manifest.js
       - name: Ensure generated manifest is committed

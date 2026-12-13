@@ -721,6 +721,45 @@
     }
   }
 
+  // Build a page in display order without materializing or sorting an entire section:
+  // starred/recommended entries first, followed by the remaining catalogue order.
+  function orderedSectionOffsets(section, start, count) {
+    var first = section.entryStart || 0;
+    var total = section.entryCount || 0;
+    var starred = section.starredIndices || [];
+    var last = Math.min(total, start + count);
+    var offsets = [];
+
+    function starredThrough(offset) {
+      var low = 0, high = starred.length;
+      while (low < high) {
+        var middle = (low + high) >> 1;
+        if (starred[middle] <= offset) low = middle + 1;
+        else high = middle;
+      }
+      return low;
+    }
+
+    for (var position = start; position < last; position++) {
+      if (position < starred.length) {
+        offsets.push(starred[position]);
+        continue;
+      }
+
+      // Find the (position - starred.length + 1)th non-starred entry.
+      var wanted = position - starred.length + 1;
+      var low = first, high = first + total - 1;
+      while (low < high) {
+        var middle = (low + high) >> 1;
+        var nonStarredThrough = middle - first + 1 - starredThrough(middle);
+        if (nonStarredThrough >= wanted) high = middle;
+        else low = middle + 1;
+      }
+      offsets.push(low);
+    }
+    return offsets;
+  }
+
   async function loadSectionPage(section, module, page, container, force) {
     container = container || section.container;
     if (!container || !container.isConnected) return;
@@ -748,9 +787,7 @@
     var start = page * PAGE_SIZE;
     var offsets = mode === "starred"
       ? (section.starredIndices || []).slice(start, start + PAGE_SIZE)
-      : Array.from({ length: Math.min(PAGE_SIZE, totalEntries - start) }, function (_, index) {
-          return section.entryStart + start + index;
-        });
+      : orderedSectionOffsets(section, start, PAGE_SIZE);
 
     section.pendingPagePromise = fetchEntriesAtOffsets(module, offsets).then(function (entries) {
       if (section.pageRequestToken !== requestToken || !container.isConnected || section.container !== container) return;
