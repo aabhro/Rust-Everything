@@ -494,11 +494,11 @@
   function getProjectPlatforms(description) {
     var source = String(description || "");
     var definitions = [
-      { id: "windows", label: "Windows", pattern: /\bwindows\b/i, icon: "https://cdn.simpleicons.org/windows/9CA3AF" },
-      { id: "linux", label: "Linux", pattern: /\blinux\b/i, icon: "https://cdn.simpleicons.org/linux/9CA3AF" },
-      { id: "macos", label: "macOS", pattern: /\bmac\s?os\b|\bmacosx?\b|\bos\s?x\b/i, icon: "https://cdn.simpleicons.org/apple/9CA3AF" },
-      { id: "android", label: "Android", pattern: /\bandroid\b/i, icon: "https://cdn.simpleicons.org/android/9CA3AF" },
-      { id: "ios", label: "iOS", pattern: /\bios\b/i, icon: "https://cdn.simpleicons.org/ios/9CA3AF" },
+      { id: "windows", label: "Windows", pattern: /\bwindows\b/i, icon: "https://cdn.simpleicons.org/windows/9CA3AF", fallback: "monitor" },
+      { id: "linux", label: "Linux", pattern: /\blinux\b/i, icon: "https://cdn.simpleicons.org/linux/9CA3AF", fallback: "terminal" },
+      { id: "macos", label: "macOS", pattern: /\bmac\s?os\b|\bmacosx?\b|\bos\s?x\b/i, icon: "https://cdn.simpleicons.org/apple/9CA3AF", fallback: "laptop" },
+      { id: "android", label: "Android", pattern: /\bandroid\b/i, icon: "https://cdn.simpleicons.org/android/9CA3AF", fallback: "smartphone" },
+      { id: "ios", label: "iOS", pattern: /\bios\b/i, icon: "https://cdn.simpleicons.org/apple/9CA3AF", fallback: "smartphone" },
       { id: "web", label: "Web", pattern: /\bwebassembly\b|\bwasm\b|\bbrowser(?:-based)?\b|\bweb[- ]based\b|\bweb app(?:lication)?\b/i, icon: "" }
     ];
     var found = definitions.filter(function (platform) {
@@ -526,14 +526,6 @@
     var name = document.createElement("strong");
     name.textContent = entry.name;
     heading.appendChild(name);
-    if (entry.featured || entry.recommended || entry.isNew) {
-      var tags = document.createElement("div");
-      tags.className = "entry-popover-tags";
-      if (entry.featured) appendPopoverTag(tags, "Featured");
-      if (entry.recommended) appendPopoverTag(tags, "Recommended");
-      if (entry.isNew) appendPopoverTag(tags, "New");
-      heading.appendChild(tags);
-    }
     panel.appendChild(heading);
 
     var description = document.createElement("p");
@@ -566,6 +558,13 @@
           image.loading = "lazy";
           image.decoding = "async";
           image.referrerPolicy = "no-referrer";
+          image.addEventListener("error", function () {
+            var fallback = document.createElement("ui-icon");
+            fallback.setAttribute("name", platform.fallback || "monitor");
+            fallback.setAttribute("size", "14");
+            fallback.setAttribute("aria-hidden", "true");
+            if (image.parentNode) image.parentNode.replaceChild(fallback, image);
+          }, { once: true });
           chip.appendChild(image);
         } else {
           var icon = document.createElement("ui-icon");
@@ -618,6 +617,16 @@
     appendStarMark(item, entry);
     var link = createAnchor(entry.name, entry.url, "project-link", true);
     item.appendChild(link);
+
+    var separator = document.createTextNode(" - ");
+    separator.className = "entry-summary-separator";
+    item.appendChild(separator);
+
+    var summary = document.createElement("span");
+    summary.className = "entry-summary";
+    summary.textContent = entry.summary || (entry.description ? entry.description : "Description not provided");
+    item.appendChild(summary);
+
     appendProjectPopover(item, entry, link);
     list.appendChild(item);
   }
