@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none">
-  <rect x="1" y="1" width="46" height="46" rx="13" fill="#171513" stroke="#40332C"/>
-  <path d="M24 10v6M24 32v6M10 24h6M32 24h6M14 14l4.3 4.3M29.7 29.7 34 34M34 14l-4.3 4.3M18.3 29.7 14 34" stroke="#C56A3C" stroke-width="2.1" stroke-linecap="round"/><circle cx="24" cy="24" r="7" stroke="#F5F5F5" stroke-width="2.3"/><circle cx="24" cy="24" r="2.2" fill="#C56A3C"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" role="img" aria-labelledby="title">
+<title id="title">AI and data</title>
+<defs>
+<linearGradient id="background" x1="24" y1="0" x2="24" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#30231D"/><stop offset="1" stop-color="#12100E"/></linearGradient>
+<filter id="icon-shadow" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="blur"/><feOffset in="blur" dy="1" result="offset"/><feComponentTransfer in="offset"><feFuncA type="linear" slope=".28"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="48" height="48" rx="8" fill="url(#background)"/>
+<g filter="url(#icon-shadow)"><circle cx="24" cy="24" r="7" stroke="#F4EAE3" stroke-width="2.1"/><circle cx="24" cy="24" r="2.3" fill="#E6A078"/><path d="M24 9.5v6M24 32.5v6M9.5 24h6M32.5 24h6M13.7 13.7l4.2 4.2M30.1 30.1l4.2 4.2M34.3 13.7l-4.2 4.2M17.9 30.1l-4.2 4.2" stroke="#E6A078" stroke-width="2" stroke-linecap="round"/></g>
+<rect x="1.05" y="1.05" width="45.9" height="45.9" rx="6.95" stroke="white" stroke-opacity=".15" stroke-width="2.1"/>
 </svg>

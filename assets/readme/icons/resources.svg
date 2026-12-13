@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none">
-  <rect x="1" y="1" width="46" height="46" rx="13" fill="#171513" stroke="#40332C"/>
-  <path d="M24 15c-4.5-3-9-3.2-13-1v23c4-2.2 8.5-2 13 1 4.5-3 9-3.2 13-1V14c-4-2.2-8.5-2-13 1Z" stroke="#C56A3C" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 15v23M15 20c2-.7 4.2-.5 6 0M27 20c2-.7 4.2-.5 6 0" stroke="#F5F5F5" stroke-width="1.9" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" role="img" aria-labelledby="title">
+<title id="title">Registries and resources</title>
+<defs>
+<linearGradient id="background" x1="24" y1="0" x2="24" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#30231D"/><stop offset="1" stop-color="#12100E"/></linearGradient>
+<filter id="icon-shadow" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="blur"/><feOffset in="blur" dy="1" result="offset"/><feComponentTransfer in="offset"><feFuncA type="linear" slope=".28"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="48" height="48" rx="8" fill="url(#background)"/>
+<g filter="url(#icon-shadow)"><path d="M24 14.5c-4.6-3-9-3.1-13-1v23c4-2.1 8.4-2 13 1 4.6-3 9-3.1 13-1v-23c-4-2.1-8.4-2-13 1Z" stroke="#E6A078" stroke-width="2.1" stroke-linejoin="round"/><path d="M24 14.5v23M15 20c2-.7 4.2-.5 6 0M27 20c2-.7 4.2-.5 6 0" stroke="#F4EAE3" stroke-width="1.8" stroke-linecap="round"/></g>
+<rect x="1.05" y="1.05" width="45.9" height="45.9" rx="6.95" stroke="white" stroke-opacity=".15" stroke-width="2.1"/>
 </svg>
