@@ -5,10 +5,8 @@ on:
     paths:
       - "catalog/**"
       - "scripts/build-catalogue-manifest.js"
-      - "app.js"
       - "motion/gradient-ascii.js"
       - "catalog/search-worker.js"
-      - ".github/workflows/validate-catalogue.yml"
   push:
     branches:
       - main
