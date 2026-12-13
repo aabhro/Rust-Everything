@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const source = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
-const match = source.match(/function getProjectPlatforms\\(description\\) \\{[\\s\\S]*?\\n  \\}/);
+const match = source.match(/function getProjectPlatforms\(description\) \{[\s\S]*?\n  \}/);
 assert.ok(match, "getProjectPlatforms helper must exist");
 const detect = vm.runInNewContext("(" + match[0] + ")");
 assert.deepEqual(Array.from(detect("Desktop app for Windows and Linux")).map(p => p.id), ["windows", "linux"]);
