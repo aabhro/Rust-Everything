@@ -7,6 +7,7 @@ on:
       - "styles.css"
       - "scripts/test-section-order.js"
       - "scripts/test-project-popovers.js"
+      - "scripts/test-project-summaries.js"
       - ".github/workflows/validate-section-order.yml"
   push:
     branches:
@@ -35,3 +36,5 @@ jobs:
         run: node scripts/test-section-order.js
       - name: Test project hover metadata
         run: node scripts/test-project-popovers.js
+      - name: Test source-derived project summaries
+        run: node scripts/test-project-summaries.js

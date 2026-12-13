@@ -857,3 +857,19 @@ ui-sidebar[collapsed]:not([data-mobile]) {
   .entry-popover { animation: entry-popover-in 110ms var(--ease-standard) both; }
   @keyframes entry-popover-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: translateY(0); } }
 }
+
+
+/* Compact source-derived feature summaries stay beside each catalogue link. */
+.entry-summary {
+  display: inline;
+  margin-left: 1px;
+  color: var(--app-muted);
+  font-size: 12px;
+  font-weight: 450;
+  line-height: 1.6;
+}
+.entry-summary-separator { color: var(--app-muted); }
+.entry-popover-tags, .entry-popover-tag { display: none !important; }
+@media (max-width: 600px) {
+  .entry-summary { font-size: 11px; }
+}

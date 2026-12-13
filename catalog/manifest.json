@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "totalCount": 1350,
+  "totalCount": 1351,
   "chunkSize": 250,
   "sectionPageSize": 50,
   "searchChunkSize": 10000,
@@ -9,8 +9,8 @@
       "id": "desktop",
       "label": "Desktop, media & productivity",
       "type": "Applications",
-      "count": 399,
-      "starredCount": 18,
+      "count": 400,
+      "starredCount": 19,
       "chunks": [
         {
           "file": "catalog/data/desktop-0000.json",
@@ -20,7 +20,7 @@
         {
           "file": "catalog/data/desktop-0001.json",
           "start": 250,
-          "count": 149
+          "count": 150
         }
       ],
       "searchChunks": [
@@ -63,24 +63,25 @@
           "level": 2,
           "depth": 0,
           "entryStart": 118,
-          "entryCount": 11,
+          "entryCount": 12,
           "starredIndices": [
-            121,
-            128
+            118,
+            122,
+            129
           ],
           "children": [],
-          "count": 11,
-          "starredCount": 2
+          "count": 12,
+          "starredCount": 3
         },
         {
           "id": "desktop-section-4",
           "title": "Finance",
           "level": 2,
           "depth": 0,
-          "entryStart": 129,
+          "entryStart": 130,
           "entryCount": 9,
           "starredIndices": [
-            133
+            134
           ],
           "children": [],
           "count": 9,
@@ -91,10 +92,10 @@
           "title": "Games",
           "level": 2,
           "depth": 0,
-          "entryStart": 138,
+          "entryStart": 139,
           "entryCount": 30,
           "starredIndices": [
-            165
+            166
           ],
           "children": [],
           "count": 30,
@@ -105,10 +106,10 @@
           "title": "Graphics",
           "level": 2,
           "depth": 0,
-          "entryStart": 168,
+          "entryStart": 169,
           "entryCount": 16,
           "starredIndices": [
-            169
+            170
           ],
           "children": [],
           "count": 16,
@@ -119,10 +120,10 @@
           "title": "Image processing",
           "level": 2,
           "depth": 0,
-          "entryStart": 184,
+          "entryStart": 185,
           "entryCount": 12,
           "starredIndices": [
-            185
+            186
           ],
           "children": [],
           "count": 12,
@@ -133,11 +134,11 @@
           "title": "Productivity",
           "level": 2,
           "depth": 0,
-          "entryStart": 196,
+          "entryStart": 197,
           "entryCount": 77,
           "starredIndices": [
-            200,
-            216
+            201,
+            217
           ],
           "children": [],
           "count": 77,
@@ -148,11 +149,11 @@
           "title": "Text editors",
           "level": 2,
           "depth": 0,
-          "entryStart": 273,
+          "entryStart": 274,
           "entryCount": 24,
           "starredIndices": [
-            287,
-            296
+            288,
+            297
           ],
           "children": [],
           "count": 24,
@@ -163,10 +164,10 @@
           "title": "Text processing",
           "level": 2,
           "depth": 0,
-          "entryStart": 297,
+          "entryStart": 298,
           "entryCount": 24,
           "starredIndices": [
-            299
+            300
           ],
           "children": [],
           "count": 24,
@@ -177,11 +178,11 @@
           "title": "Utilities",
           "level": 2,
           "depth": 0,
-          "entryStart": 321,
+          "entryStart": 322,
           "entryCount": 63,
           "starredIndices": [
-            361,
-            372
+            362,
+            373
           ],
           "children": [],
           "count": 63,
@@ -192,10 +193,10 @@
           "title": "Video",
           "level": 2,
           "depth": 0,
-          "entryStart": 384,
+          "entryStart": 385,
           "entryCount": 15,
           "starredIndices": [
-            386
+            387
           ],
           "children": [],
           "count": 15,
