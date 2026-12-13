@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none">
-  <rect x="1" y="1" width="46" height="46" rx="13" fill="#171513" stroke="#40332C"/>
-  <rect x="9.5" y="11" width="29" height="26" rx="4" stroke="#C56A3C" stroke-width="2.2"/><path d="M10 18h28" stroke="#C56A3C" stroke-width="2"/><circle cx="15" cy="14.5" r="1" fill="#F5F5F5"/><circle cx="19" cy="14.5" r="1" fill="#F5F5F5"/><path d="M17 25h14M17 30h9" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" role="img" aria-labelledby="title">
+<title id="title">Static browser interface</title>
+<defs>
+<linearGradient id="background" x1="24" y1="0" x2="24" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#30231D"/><stop offset="1" stop-color="#12100E"/></linearGradient>
+<filter id="icon-shadow" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="blur"/><feOffset in="blur" dy="1" result="offset"/><feComponentTransfer in="offset"><feFuncA type="linear" slope=".28"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="48" height="48" rx="8" fill="url(#background)"/>
+<g filter="url(#icon-shadow)"><rect x="9.5" y="10.5" width="29" height="27" rx="4" stroke="#E6A078" stroke-width="2.1"/><path d="M10 18h28" stroke="#E6A078" stroke-width="1.8"/><circle cx="15" cy="14.5" r="1" fill="#F4EAE3"/><circle cx="19" cy="14.5" r="1" fill="#F4EAE3"/><path d="M17 25h14M17 30h9" stroke="#F4EAE3" stroke-width="2" stroke-linecap="round"/></g>
+<rect x="1.05" y="1.05" width="45.9" height="45.9" rx="6.95" stroke="white" stroke-opacity=".15" stroke-width="2.1"/>
 </svg>
