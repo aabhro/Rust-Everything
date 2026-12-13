@@ -33,55 +33,12 @@ function cleanDescription(value) {
     .trim();
 }
 
-function cleanDescription(value) {
-  return String(value || "")
-    .replace(/\s*\[!\[[^\]]*\]\([^)]+\)\]\([^)]+\)/g, " ")
-    .replace(/!\[[^\]]*\]\([^)]+\)/g, " ")
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, "$1")
-    .replace(/\*\*([^*]+)\*\*/g, "$1")
-    .replace(/\*([^*]+)\*/g, "$1")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function makeShortDescription(value) {
-  const source = cleanDescription(value).replace(/[—–]/g, "-");
-  if (!source) return "";
-
-  const fragments = source.split(/[,;.!?]+|\s+(?:that|which|with|featuring|supporting|including|built with|powered by|using|and|inspired by)\s+/i);
-  const generic = /^(?:cross[- ]platform|open[- ]source|free|lightweight|simple|modern|secure|private|self[- ]hosted|enterprise|full[- ]featured|fast|blazing[- ]fast|high[- ]performance|powerful|rust[- ]powered|rust|tauri|desktop|application|app|software)$/i;
-  const output = [];
-
-  for (let phrase of fragments) {
-    phrase = phrase
-      .replace(/^[\s"'“”()[\]-]+|[\s"'“”()[\]-]+$/g, "")
-      .replace(/^(?:and|or|a|an|the|is|offers|provides|supports|features|with|for|built with|powered by|powered|by)\s+/i, "")
-      .trim();
-    phrase = phrase.replace(/^(?:(?:cross[- ]platform|open[- ]source|free|lightweight|simple|modern|secure|private|self[- ]hosted|enterprise|full[- ]featured|fast|blazing[- ]fast|high[- ]performance|powerful)\s+)+/i, "").trim();
-    phrase = phrase.replace(/\s+(?:and|or|with|for|by|to|of|from)$/i, "").trim();
-    if (!phrase || generic.test(phrase)) continue;
-
-    const words = phrase.split(/\s+/);
-    if (words.length === 1 && !/^[A-Z0-9][A-Za-z0-9+.#/-]{1,}$/.test(phrase)) continue;
-    if (/^(?:Windows|Linux|Android|macOS|iOS)$/i.test(phrase)) continue;
-    if (words.length > 5) phrase = words.slice(0, 5).join(" ");
-    phrase = phrase.charAt(0).toUpperCase() + phrase.slice(1);
-
-    if (!output.some(item => item.toLowerCase() === phrase.toLowerCase())) output.push(phrase);
-    if (output.length === 3) break;
-  }
-
-  return output.join(" / ") || source.split(/\s+/).slice(0, 5).join(" ");
-}
-
-function buildCatalogue()
+function buildCatalogue() {
   const recommendations = JSON.parse(fs.readFileSync(path.join(ROOT, "catalog/recommendations.json"), "utf8"));
   const featured = new Set((recommendations.featured || []).map(normalizeUrl));
   const newEntries = new Set((recommendations.new || []).map(normalizeUrl));
   const globalSeen = new Set();
   const modules = [];
-  const summarySeen = new Set();
   const chunkDirectory = path.join(ROOT, "catalog/data");
   const searchDirectory = path.join(ROOT, "catalog/search");
 
@@ -155,12 +112,6 @@ function buildCatalogue()
         .trim();
       const descriptionMatch = descriptionTail.match(/^[-–]\s+(.+)$/);
       const description = descriptionMatch ? cleanDescription(descriptionMatch[1]) : "";
-      const summary = makeShortDescription(description);
-      if (summary) {
-        const summaryKey = summary.toLowerCase();
-        if (summarySeen.has(summaryKey)) throw new Error("Duplicate short description: " + summary);
-        summarySeen.add(summaryKey);
-      }
       const section = stack[stack.length - 1];
       const recommendationKey = Object.keys(recommended).find(keyName =>
         keyName.toLowerCase() === section.title.toLowerCase()
@@ -175,7 +126,6 @@ function buildCatalogue()
         name,
         url,
         description,
-        summary,
         type: definition.type,
         section: section.title,
         sectionId: section.id,
