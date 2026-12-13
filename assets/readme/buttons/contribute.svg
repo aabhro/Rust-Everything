@@ -6,6 +6,6 @@
 </defs><rect width="156" height="44" rx="8" fill="url(#background)"/><rect x="1.05" y="1.05" width="153.90" height="41.90" rx="6.95" stroke="white" stroke-opacity=".15" stroke-width="2.1"/>
 <g filter="url(#drop-shadow)">
 <path d="M15 23h19M24.5 13.5v19" stroke="#E6A078" stroke-width="2.3" stroke-linecap="round"/>
-<text x="46" y="17" fill="#E6A078" font-family="Arial, Helvetica, sans-serif" font-size="6.8" font-weight="700" letter-spacing=".95">GET INVOLVED</text>
-<text x="46" y="32.5" fill="#F5F0EC" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700">Contribute</text>
+<text x="46" y="17" fill="#E6A078" font-family="Inter, 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif" font-size="7.1" font-weight="700" letter-spacing=".95">GET INVOLVED</text>
+<text x="46" y="32.5" fill="#F5F0EC" font-family="Inter, 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="650" letter-spacing="-.1">Contribute</text>
 </g></svg>

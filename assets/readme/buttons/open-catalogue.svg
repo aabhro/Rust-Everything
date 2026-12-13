@@ -9,7 +9,6 @@
 <path d="M16 20.5h13l3 3h12v17H16z" stroke="#E6A078" stroke-width="2" stroke-linejoin="round"/>
 <path d="M16 26h28" stroke="#F4EAE3" stroke-width="1.8" stroke-linecap="round"/>
 <path d="M22 31h17M22 35h12" stroke="#E6A078" stroke-width="1.7" stroke-linecap="round"/>
-<text x="60" y="21.5" fill="#E6A078" font-family="Arial, Helvetica, sans-serif" font-size="8" font-weight="700" letter-spacing="1.4">RUST EVERYTHING</text>
-<text x="60" y="42" fill="#F5F0EC" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700">Open interactive catalogue</text>
+<text x="60" y="37" fill="#F5F0EC" font-family="Inter, 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif" font-size="15.5" font-weight="650" letter-spacing="-.25">Open interactive catalogue</text>
 <path d="M271 29h18m-6-6 6 6-6 6" stroke="#F4EAE3" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
 </g></svg>

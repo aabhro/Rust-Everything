@@ -6,6 +6,6 @@
 </defs><rect width="136" height="44" rx="8" fill="url(#background)"/><rect x="1.05" y="1.05" width="133.90" height="41.90" rx="6.95" stroke="white" stroke-opacity=".15" stroke-width="2.1"/>
 <g filter="url(#drop-shadow)">
 <path d="M15 34V12.5m0 0 5 3-5 3m0 2 7 3.5m0 0v-6.5m0 6.5 6-3" stroke="#E6A078" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="43" y="17" fill="#E6A078" font-family="Arial, Helvetica, sans-serif" font-size="6.8" font-weight="700" letter-spacing=".95">WHAT'S NEXT</text>
-<text x="43" y="32.5" fill="#F5F0EC" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700">Roadmap</text>
+<text x="43" y="17" fill="#E6A078" font-family="Inter, 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif" font-size="7.1" font-weight="700" letter-spacing=".95">WHAT'S NEXT</text>
+<text x="43" y="32.5" fill="#F5F0EC" font-family="Inter, 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="650" letter-spacing="-.1">Roadmap</text>
 </g></svg>
