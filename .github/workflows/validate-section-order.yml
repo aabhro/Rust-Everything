@@ -1,0 +1,33 @@
+name: Validate section ordering
+
+on:
+  pull_request:
+    paths:
+      - "app.js"
+      - "scripts/test-section-order.js"
+      - ".github/workflows/validate-section-order.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "app.js"
+      - "scripts/test-section-order.js"
+      - ".github/workflows/validate-section-order.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: node --check app.js
+      - name: Test section display ordering
+        run: node scripts/test-section-order.js
