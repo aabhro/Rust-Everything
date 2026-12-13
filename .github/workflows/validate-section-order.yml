@@ -34,7 +34,7 @@ jobs:
         run: node --check app.js
       - name: Test section display ordering
         run: node scripts/test-section-order.js
-      - name: Test project hover metadata
+      - name: Test inline platform icons and tooltips
         run: node scripts/test-project-popovers.js
       - name: Test source-derived project summaries
         run: node scripts/test-project-summaries.js
