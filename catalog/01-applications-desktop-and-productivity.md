@@ -2,7 +2,7 @@
 
 User-facing applications, productivity utilities, creative tools, media software and file-management projects.
 
-> Imported from the Rust ecosystem index listed in [SOURCES.md](../SOURCES.md). Not every item is a Windows desktop application; check each upstream project's platform support, maintenance status and license.
+> Imported from the Rust ecosystem index listed in [sources.md](../docs/sources.md). Not every item is a Windows desktop application; check each upstream project's platform support, maintenance status and license.
 
 ## General applications
 

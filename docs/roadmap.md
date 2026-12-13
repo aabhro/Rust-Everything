@@ -81,7 +81,7 @@ Do not redo completed groundwork unless an audit finds a regression. Verify the 
 - [ ] **Update the GitHub description.** Use: "A searchable, community-curated directory of Rust applications, desktop tools, developer utilities, libraries, and frameworks."
 - [ ] **Set the GitHub website field.** Use https://aabhro.github.io/Rust-Everything/; open it in a clean browser session and confirm the live deployment works first.
 - [ ] **Add repository topics.** Suggested starting set: rust, rust-ecosystem, rust-tools, rust-applications, rust-libraries, developer-tools, curated-list, open-source, awesome-list. Only retain topics that accurately describe the repository.
-- [x] **Resolve licensing.** Merged and verified: original software/code under MIT ([LICENSE](LICENSE)); original catalogue records and descriptive metadata under CC0 1.0 ([DATA-LICENSE.md](DATA-LICENSE.md)); upstream `awesome-rust` CC0 attribution retained in [SOURCES.md](SOURCES.md); third-party materials retain their own terms. GitHub now detects the repository's MIT license.
+- [x] **Resolve licensing.** Merged and verified: original software/code under MIT ([LICENSE](../LICENSE)); original catalogue records and descriptive metadata under CC0 1.0 ([dataLicense.md](dataLicense.md)); upstream `awesome-rust` CC0 attribution retained in [sources.md](sources.md); third-party materials retain their own terms. GitHub now detects the repository's MIT license.
 - [ ] **Create a GitHub social preview.** Recommended canvas: 1280 × 640. Use Ferris, the project name, and the short positioning line. Keep the typography large, the composition simple, and the image readable at small preview sizes.
 - [ ] **Polish the README above the fold.** Make the purpose, live browser link, scope, and contribution route obvious without scrolling. Keep all entry counts accurate and dated or clearly described as approximate.
 - [ ] **Check the website end-to-end.** Test desktop and mobile layouts, direct section links, navigation, search, filters, theme selection, and the Assistance section. Confirm GitHub links and issue-template links work.
@@ -156,7 +156,7 @@ Other communities (Rust forums, Discord servers, newsletters, social networks, o
 ### Weekly maintenance
 
 - [ ] Review newly suggested projects and open issues.
-- [ ] Verify candidate projects against the contribution criteria in [CONTRIBUTING.md](CONTRIBUTING.md).
+- [ ] Verify candidate projects against the contribution criteria in [contributing.md](contributing.md).
 - [ ] Review a small batch of catalogue links and descriptions for obvious staleness.
 - [ ] Merge useful, well-reviewed contributions and thank contributors.
 - [ ] Prepare a focused "discoveries this week" post only when there are genuinely useful new additions or improvements.
@@ -217,7 +217,7 @@ Stars are a visible signal, but they do not explain whether the catalogue is use
 
 This section is operational guidance for any future chat, agent, or contributor picking up the plan.
 
-1. **Read this file first.** Then inspect [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), relevant catalogue files, recent commits, open issues, and pull requests before making changes.
+1. **Read this file first.** Then inspect [README.md](../README.md), [contributing.md](contributing.md), relevant catalogue files, recent commits, open issues, and pull requests before making changes.
 2. **Refresh facts before acting.** Repository settings, star counts, community rules, links, and deployment status can change. Do not treat the baseline or channel guidance above as live facts.
 3. **Check whether work is already done.** Inspect the main branch and the live website to avoid repeating merged work.
 4. **Use pull requests by default.** Make changes on a focused branch and open a PR. Commit directly to the main branch only when the maintainer explicitly asks for that.
@@ -243,7 +243,7 @@ This section is operational guidance for any future chat, agent, or contributor 
 - [ ] Run a 100,000-record synthetic test before making scale claims. Consider a hosted search service only if measurements or product requirements justify it.
 - [ ] Revisit section metadata sharding if the manifest exceeds approximately 250 KB.
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the build/data flow, technology trade-offs, and scale thresholds.
+See [architecture.md](architecture.md) for the build/data flow, technology trade-offs, and scale thresholds.
 
 ---
 
@@ -256,7 +256,7 @@ Append new entries at the top. Use dates in ISO format (YYYY-MM-DD) and include 
 - Decision: original software/code under MIT; original catalogue records and descriptive metadata under CC0 1.0.
 - Added a code license and separate catalogue-data policy; retained the upstream `awesome-rust` CC0 attribution.
 - Updated the README, contributor guide, and PR template to explain the distinction and obtain contributor acknowledgement.
-- Evidence: the default branch contains the MIT [LICENSE](LICENSE), separate [DATA-LICENSE.md](DATA-LICENSE.md), contribution policy, and retained upstream attribution. GitHub repository metadata reports the recognized MIT license.
+- Evidence: the default branch contains the MIT [LICENSE](../LICENSE), separate [dataLicense.md](dataLicense.md), contribution policy, and retained upstream attribution. GitHub repository metadata reports the recognized MIT license.
 - Follow-up: complete repository description, website, topics, and social-preview settings separately.
 
 ### 2026-12-12 — Roadmap created

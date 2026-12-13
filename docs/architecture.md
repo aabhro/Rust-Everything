@@ -2,13 +2,13 @@
 
 ## Source of truth
 
-The Markdown files under `catalog/` remain the human-editable source of truth. The browser does not parse those Markdown files.
+The Markdown files under `../catalog/` remain the human-editable source of truth. The browser does not parse those Markdown files.
 
-Before the GitHub Pages artifact is uploaded, `node scripts/build-catalogue-manifest.js` compiles them into:
+Before the GitHub Pages artifact is uploaded, `node ../scripts/build-catalogue-manifest.js` compiles them into:
 
-- `catalog/manifest.json`: module/section hierarchy, stable section IDs, counts, and offsets.
-- `catalog/data/*.json`: ordered data chunks of at most 250 records.
-- `catalog/search/*.json`: compact-array full-text search shards capped at 10,000 records each, loaded only when a visitor searches.
+- `../catalog/manifest.json`: module/section hierarchy, stable section IDs, counts, and offsets.
+- `../catalog/data/*.json`: ordered data chunks of at most 250 records.
+- `../catalog/search/*.json`: compact-array full-text search shards capped at 10,000 records each, loaded only when a visitor searches.
 
 Generated data chunks and the search index are build artifacts and are ignored by Git. Do not edit them manually.
 
@@ -18,7 +18,7 @@ Generated data chunks and the search index are build artifacts and are ignored b
 2. A section's first page is requested when it approaches the viewport or is selected through navigation.
 3. Each visible section renders at most 50 records at a time. Previous/Next replaces that page rather than appending an unbounded list to the DOM.
 4. Data chunks are 250 records each. A small least-recently-used cache keeps recently viewed chunks in memory; the browser's HTTP cache can reuse previously fetched files.
-5. Compact search shards are loaded lazily inside `catalog/search-worker.js`. On the first non-empty query, the worker currently fetches every module's search shard in parallel, decodes the records, and retains the resulting full search set in the worker. Search matching and ranking run away from the main thread; scans yield periodically so newer queries can cancel stale work. Only the top 50 matches are sent back to the command palette.
+5. Compact search shards are loaded lazily inside `../catalog/search-worker.js`. On the first non-empty query, the worker currently fetches every module's search shard in parallel, decodes the records, and retains the resulting full search set in the worker. Search matching and ranking run away from the main thread; scans yield periodically so newer queries can cancel stale work. Only the top 50 matches are sent back to the command palette.
 
 ## Why the runtime remains JavaScript
 

@@ -11,7 +11,7 @@ This applies to original catalogue contributions submitted after this policy tak
 
 ## Existing source material
 
-The initial catalogue seed was adapted from [rust-unofficial/awesome-rust](https://github.com/rust-unofficial/awesome-rust), whose list is released under CC0 1.0. Its attribution and snapshot details remain documented in [SOURCES.md](SOURCES.md).
+The initial catalogue seed was adapted from [rust-unofficial/awesome-rust](https://github.com/rust-unofficial/awesome-rust), whose list is released under CC0 1.0. Its attribution and snapshot details remain documented in [sources.md](sources.md).
 
 This repository's CC0 dedication does not erase or replace upstream attribution, provenance, or any separate terms that apply to material from other sources.
 

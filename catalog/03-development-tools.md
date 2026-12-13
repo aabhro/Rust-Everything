@@ -2,7 +2,7 @@
 
 Compilers, build systems, debuggers, IDEs, profilers, formatters, test tooling, static analysis and deployment utilities.
 
-> Imported from the Rust ecosystem index listed in [SOURCES.md](../SOURCES.md). Check the upstream project's platform support, maintenance status and license.
+> Imported from the Rust ecosystem index listed in [sources.md](../docs/sources.md). Check the upstream project's platform support, maintenance status and license.
 
 ## General development tools
 

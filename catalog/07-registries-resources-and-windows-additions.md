@@ -2,7 +2,7 @@
 
 Package registries, learning/reference resources and a small set of Windows-focused software additions missing from the upstream seed list.
 
-> Imported from the Rust ecosystem index listed in [SOURCES.md](../SOURCES.md). Not every resource is software, and not every project is a Windows desktop application.
+> Imported from the Rust ecosystem index listed in [sources.md](../docs/sources.md). Not every resource is software, and not every project is a Windows desktop application.
 
 ## Registries
 
