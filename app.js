@@ -482,26 +482,132 @@
     marker.setAttribute("aria-label", entry.featured && entry.recommended
       ? "Featured and recommended"
       : entry.featured ? "Featured project" : "Recommended project");
+    marker.setAttribute("title", marker.getAttribute("aria-label"));
     var star = document.createElement("ui-icon");
     star.setAttribute("name", "star");
     star.setAttribute("size", "13");
-    star.setAttribute("label", "Starred recommendation");
-    var label = document.createElement("span");
-    label.className = "entry-star-label";
-    label.textContent = entry.featured && entry.recommended
-      ? "Featured · Recommended"
-      : entry.featured ? "Featured" : "Recommended";
-    marker.append(star, label);
+    star.setAttribute("aria-hidden", "true");
+    marker.appendChild(star);
     item.appendChild(marker);
   }
 
-  function appendNewMark(item, entry) {
-    if (!entry.isNew) return;
-    var marker = document.createElement("span");
-    marker.className = "entry-new";
-    marker.setAttribute("aria-label", "New project");
-    marker.textContent = "New";
-    item.appendChild(marker);
+  function getProjectPlatforms(description) {
+    var source = String(description || "");
+    var definitions = [
+      { id: "windows", label: "Windows", pattern: /\bwindows\b/i, icon: "https://cdn.simpleicons.org/windows/9CA3AF" },
+      { id: "linux", label: "Linux", pattern: /\blinux\b/i, icon: "https://cdn.simpleicons.org/linux/9CA3AF" },
+      { id: "macos", label: "macOS", pattern: /\bmac\s?os\b|\bmacosx?\b|\bos\s?x\b/i, icon: "https://cdn.simpleicons.org/apple/9CA3AF" },
+      { id: "android", label: "Android", pattern: /\bandroid\b/i, icon: "https://cdn.simpleicons.org/android/9CA3AF" },
+      { id: "ios", label: "iOS", pattern: /\bios\b/i, icon: "https://cdn.simpleicons.org/ios/9CA3AF" },
+      { id: "web", label: "Web", pattern: /\bwebassembly\b|\bwasm\b|\bbrowser(?:-based)?\b|\bweb[- ]based\b|\bweb app(?:lication)?\b/i, icon: "" }
+    ];
+    var found = definitions.filter(function (platform) {
+      if (!platform.pattern.test(source)) return false;
+      var match = platform.pattern.exec(source);
+      var context = source.slice(Math.max(0, match.index - 24), match.index).toLowerCase();
+      return !/(?:not\s+(?:available|supported)(?:\s+officially)?\s+(?:on|for)|does\s+not\s+support|(?:no|without|except|unsupported|unavailable)\s+(?:officially\s+)?(?:on|for)?)\s*$/.test(context);
+    });
+    if (found.length) return found;
+    if (/\bcross[- ]platform\b/i.test(source)) {
+      return [{ id: "cross-platform", label: "Cross-platform", icon: "", generic: true }];
+    }
+    return [];
+  }
+
+  function appendProjectPopover(item, entry, link) {
+    var panel = document.createElement("div");
+    panel.className = "entry-popover";
+    panel.id = "project-info-" + entry.id;
+    panel.setAttribute("role", "tooltip");
+    link.setAttribute("aria-describedby", panel.id);
+
+    var heading = document.createElement("div");
+    heading.className = "entry-popover-heading";
+    var name = document.createElement("strong");
+    name.textContent = entry.name;
+    heading.appendChild(name);
+    if (entry.featured || entry.recommended || entry.isNew) {
+      var tags = document.createElement("div");
+      tags.className = "entry-popover-tags";
+      if (entry.featured) appendPopoverTag(tags, "Featured");
+      if (entry.recommended) appendPopoverTag(tags, "Recommended");
+      if (entry.isNew) appendPopoverTag(tags, "New");
+      heading.appendChild(tags);
+    }
+    panel.appendChild(heading);
+
+    var description = document.createElement("p");
+    description.className = "entry-popover-description";
+    description.textContent = entry.description || "No description has been added to the catalogue yet.";
+    panel.appendChild(description);
+
+    var platforms = getProjectPlatforms(entry.description);
+    var platformRow = document.createElement("div");
+    platformRow.className = "entry-popover-platforms";
+    var platformLabel = document.createElement("span");
+    platformLabel.className = "entry-popover-label";
+    platformLabel.textContent = "Platforms noted";
+    platformRow.appendChild(platformLabel);
+    var platformList = document.createElement("div");
+    platformList.className = "entry-platform-list";
+    if (!platforms.length) {
+      var unknown = document.createElement("span");
+      unknown.className = "entry-platform-unknown";
+      unknown.textContent = "Not specified";
+      platformList.appendChild(unknown);
+    } else {
+      platforms.forEach(function (platform) {
+        var chip = document.createElement("span");
+        chip.className = "entry-platform-chip";
+        if (platform.icon) {
+          var image = document.createElement("img");
+          image.src = platform.icon;
+          image.alt = "";
+          image.loading = "lazy";
+          image.decoding = "async";
+          image.referrerPolicy = "no-referrer";
+          chip.appendChild(image);
+        } else {
+          var icon = document.createElement("ui-icon");
+          icon.setAttribute("name", platform.generic ? "layers" : "globe");
+          icon.setAttribute("size", "14");
+          icon.setAttribute("aria-hidden", "true");
+          chip.appendChild(icon);
+        }
+        var label = document.createElement("span");
+        label.textContent = platform.label;
+        chip.appendChild(label);
+        platformList.appendChild(chip);
+      });
+    }
+    platformRow.appendChild(platformList);
+    panel.appendChild(platformRow);
+
+    var metadata = document.createElement("div");
+    metadata.className = "entry-popover-meta";
+    var category = document.createElement("span");
+    category.textContent = entry.type || "Catalogue entry";
+    metadata.appendChild(category);
+    if (entry.section) {
+      var subsection = document.createElement("span");
+      subsection.textContent = entry.section;
+      metadata.appendChild(subsection);
+    }
+    if (entry.crate) {
+      var crate = document.createElement("span");
+      crate.className = "entry-popover-crate";
+      crate.textContent = "Crate: " + entry.crate;
+      metadata.appendChild(crate);
+    }
+    panel.appendChild(metadata);
+    item.appendChild(panel);
+  }
+
+  function appendPopoverTag(parent, value) {
+    var tag = document.createElement("span");
+    tag.className = "entry-popover-tag";
+    tag.textContent = value;
+    parent.appendChild(tag);
   }
 
   function appendEntry(list, entry) {
@@ -510,22 +616,9 @@
     if (isStarred(entry)) item.classList.add("is-starred");
 
     appendStarMark(item, entry);
-    appendNewMark(item, entry);
-    item.appendChild(createAnchor(entry.name, entry.url, "project-link", true));
-
-    if (entry.description) {
-      var separator = document.createElement("span");
-      separator.className = "entry-separator";
-      separator.textContent = "—";
-      var description = document.createElement("span");
-      description.className = "entry-description";
-      description.textContent = entry.description;
-      item.append(separator, description);
-    }
-
-    if (entry.crateUrl) {
-      item.appendChild(createAnchor("crate: " + (entry.crate || "crates.io"), entry.crateUrl, "entry-crate", true));
-    }
+    var link = createAnchor(entry.name, entry.url, "project-link", true);
+    item.appendChild(link);
+    appendProjectPopover(item, entry, link);
     list.appendChild(item);
   }
 
