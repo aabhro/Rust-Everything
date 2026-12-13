@@ -586,8 +586,13 @@
     var metadata = document.createElement("div");
     metadata.className = "entry-popover-meta";
     var category = document.createElement("span");
-    category.textContent = entry.section || entry.type || "Catalogue entry";
+    category.textContent = entry.type || "Catalogue entry";
     metadata.appendChild(category);
+    if (entry.section) {
+      var subsection = document.createElement("span");
+      subsection.textContent = entry.section;
+      metadata.appendChild(subsection);
+    }
     if (entry.crate) {
       var crate = document.createElement("span");
       crate.className = "entry-popover-crate";
