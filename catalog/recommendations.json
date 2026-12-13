@@ -126,5 +126,8 @@
       "Resources": "https://github.com/rust-unofficial/patterns",
       "Additional Windows-focused projects": "https://github.com/aleksey-hoffman/sigma-file-manager"
     }
-  }
+  },
+  "new": [
+    "https://github.com/neondeex/atlas-filemanager"
+  ]
 }
