@@ -15,7 +15,7 @@ const order = context.orderedSectionOffsets;
 
 assert.deepEqual(Array.from(order({ entryStart: 0, entryCount: 10, starredIndices: [2, 6, 9] }, 0, 4)), [2, 6, 9, 0]);
 assert.deepEqual(Array.from(order({ entryStart: 0, entryCount: 10, starredIndices: [2, 6, 9] }, 4, 4)), [1, 3, 4, 5]);
-assert.deepEqual(Array.from(order({ entryStart: 0, entryCount: 10, starredIndices: [2, 6, 9] }, 8, 4)), [7]);
+assert.deepEqual(Array.from(order({ entryStart: 0, entryCount: 10, starredIndices: [2, 6, 9] }, 8, 4)), [7, 8]);
 assert.deepEqual(Array.from(order({ entryStart: 100, entryCount: 6, starredIndices: [101, 104] }, 0, 6)), [101, 104, 100, 102, 103, 105]);
 assert.deepEqual(Array.from(order({ entryStart: 12, entryCount: 5, starredIndices: [] }, 0, 5)), [12, 13, 14, 15, 16]);
 assert.deepEqual(Array.from(order({ entryStart: 4, entryCount: 3, starredIndices: [4, 5, 6] }, 0, 3)), [4, 5, 6]);
