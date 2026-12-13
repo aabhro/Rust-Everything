@@ -26,6 +26,6 @@ assert.match(source, /link\.setAttribute\("title", tooltip\)/);
 assert.doesNotMatch(source, /appendProjectPopover|entry-popover/);
 
 const css = fs.readFileSync(path.join(__dirname, "..", "styles.css"), "utf8");
-assert.match(css, /\.entry-platform-icons/);
+assert.match(css, /\.entry-platform-icons/);\nassert.match(css, /color: #fff/);
 assert.doesNotMatch(css, /\.entry-popover/);
 console.log("Inline platform icon and tooltip tests passed.");
