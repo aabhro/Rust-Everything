@@ -609,6 +609,43 @@
     parent.appendChild(tag);
   }
 
+  function makeShortDescription(value) {
+    var source = String(value || "")
+      .replace(/\\s*\\[!\\[[^\\]]*\\]\\([^)]+\\)\\]\\([^)]+\\)/g, " ")
+      .replace(/!\\[[^\\]]*\\]\\([^)]+\\)/g, " ")
+      .replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/[^)]+\\)/g, "$1")
+      .replace(/\\*\\*([^*]+)\\*\\*/g, "$1")
+      .replace(/\\*([^*]+)\\*/g, "$1")
+      .replace(/\\s+/g, " ")
+      .trim()
+      .replace(/[—–]/g, "-");
+    if (!source) return "";
+
+    var fragments = source.split(/[,;.!?]+|\\s+(?:that|which|with|featuring|supporting|including|built with|powered by|using|and|inspired by)\\s+/i);
+    var generic = /^(?:cross[- ]platform|open[- ]source|free|lightweight|simple|modern|secure|private|self[- ]hosted|enterprise|full[- ]featured|fast|blazing[- ]fast|high[- ]performance|powerful|rust[- ]powered|rust|tauri|desktop|application|app|software)$/i;
+    var output = [];
+
+    fragments.forEach(function (phrase) {
+      phrase = phrase
+        .replace(/^[\\s"'“”()[\\]-]+|[\\s"'“”()[\\]-]+$/g, "")
+        .replace(/^(?:and|or|a|an|the|is|offers|provides|supports|features|with|for|built with|powered by|powered|by)\\s+/i, "")
+        .trim();
+      phrase = phrase.replace(/^(?:(?:cross[- ]platform|open[- ]source|free|lightweight|simple|modern|secure|private|self[- ]hosted|enterprise|full[- ]featured|fast|blazing[- ]fast|high[- ]performance|powerful)\\s+)+/i, "").trim();
+      phrase = phrase.replace(/\\s+(?:and|or|with|for|by|to|of|from)$/i, "").trim();
+      if (!phrase || generic.test(phrase)) return;
+
+      var words = phrase.split(/\\s+/);
+      if (words.length === 1 && !/^[A-Z0-9][A-Za-z0-9+.#/-]{1,}$/.test(phrase)) return;
+      if (/^(?:Windows|Linux|Android|macOS|iOS)$/i.test(phrase)) return;
+      if (words.length > 5) phrase = words.slice(0, 5).join(" ");
+      phrase = phrase.charAt(0).toUpperCase() + phrase.slice(1);
+
+      if (!output.some(function (item) { return item.toLowerCase() === phrase.toLowerCase(); })) output.push(phrase);
+    });
+
+    return output.slice(0, 3).join(" / ") || source.split(/\\s+/).slice(0, 5).join(" ");
+  }
+
   function appendEntry(list, entry) {
     var item = document.createElement("li");
     item.className = "directory-entry";
@@ -618,14 +655,17 @@
     var link = createAnchor(entry.name, entry.url, "project-link", true);
     item.appendChild(link);
 
-    var separator = document.createTextNode(" - ");
-    separator.className = "entry-summary-separator";
-    item.appendChild(separator);
+    var summaryText = makeShortDescription(entry.description);
+    if (summaryText) {
+      var separator = document.createTextNode(" - ");
+      separator.className = "entry-summary-separator";
+      item.appendChild(separator);
 
-    var summary = document.createElement("span");
-    summary.className = "entry-summary";
-    summary.textContent = entry.summary || (entry.description ? entry.description : "Description not provided");
-    item.appendChild(summary);
+      var summary = document.createElement("span");
+      summary.className = "entry-summary";
+      summary.textContent = summaryText;
+      item.appendChild(summary);
+    }
 
     appendProjectPopover(item, entry, link);
     list.appendChild(item);
