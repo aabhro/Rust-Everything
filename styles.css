@@ -862,7 +862,6 @@ ui-sidebar[collapsed]:not([data-mobile]) {
   line-height: 1.6;
 }
 .entry-summary-separator { color: var(--app-muted); }
-.entry-popover-tags, .entry-popover-tag { display: none !important; }
 @media (max-width: 600px) {
   .entry-summary { font-size: 11px; }
 }
